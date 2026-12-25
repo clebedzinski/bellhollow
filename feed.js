@@ -3,11 +3,11 @@
 const PARTNER={candle:'Feather',oil:'Fire rune',coke:'Coal',pie:'Lobster',cog:'Steel bar',tea:'Shark',rope:'Flax',quill:'Chaos rune',ink:'Death rune',glass:'Cosmic rune',spring:'Blood rune',key:'Magic logs',loupe:'Rune platebody',watch:'Abyssal whip',boots:'Black beret',gloves:'Highwayman mask',breeches:'Flared trousers',parasol:'Black cavalier',moonhat:'Holy sandals',mask:'Wizard boots',cloak:'Robin hood hat',lantern:'Ranger boots'};
 async function connectFeed(){const U='https://prices.runescape.wiki/api/v1/osrs/',H=36e5,D=864e5,get=async p=>{const c=new AbortController,t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(U+p,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
  try{const map=await get('mapping'),now=Date.now(),byId={},byName={};for(const m of map){byId[m.id]=m;byName[m.name]=m.id}
- let last=(await get('latest')).data;const snaps=[];for(const h of[168,144,120,96,72,48,24,2]){const t=Math.floor((now-h*H)/H)*H;try{snaps.push([t,(await get('1h?timestamp='+t/1000)).data])}catch{}}
+ let last=(await get('latest')).data;let day={};try{day=(await get('volumes')).data||{}}catch{}const snaps=[];for(const h of[168,144,120,96,72,48,24,2]){const t=Math.floor((now-h*H)/H)*H;try{snaps.push([t,(await get('1h?timestamp='+t/1000)).data])}catch{}}
  // one Bellhollow item for every real one, always the same number
  stockTo(map.length);
  // what each real item costs and roughly how many trade in a day; a few hardly ever trade, so they fall back to their shop value
- const real=[],worth={};for(const m of map){const d=last[m.id]||{},h=d.high||d.low||m.highalch||m.value||1,l=d.low||d.high||h;let v=0;for(const s of snaps){const x=s[1][m.id];if(x)v+=(x.highPriceVolume||0)+(x.lowPriceVolume||0)}worth[m.id]=[h,l];real.push({id:m.id,p:h+l,v:Math.max(d.high||d.low?4:.5,v/(snaps.length||1)*24)})}
+ const real=[],worth={};for(const m of map){const d=last[m.id]||{},h=d.high||d.low||m.highalch||m.value||1,l=d.low||d.high||h;let v=0;for(const s of snaps){const x=s[1][m.id];if(x)v+=(x.highPriceVolume||0)+(x.lowPriceVolume||0)}worth[m.id]=[h,l];real.push({id:m.id,p:h+l,v:day[m.id]>0?day[m.id]:Math.max(d.high||d.low?4:.5,v/(snaps.length||1)*24)})}
  // pairs once made are kept; the rest are matched cheapest to cheapest, up to dearest to dearest
  let pairs={};try{pairs=JSON.parse(localStorage.getItem('bellhollow-pairs'))||{}}catch{}const used=new Set;
  for(const it of ITEMS){const id=+(pairs[it.id]||byName[PARTNER[it.id]]);if(byId[id]&&!used.has(id)){pairs[it.id]=id;used.add(id)}else delete pairs[it.id]}
@@ -19,8 +19,8 @@ async function connectFeed(){const U='https://prices.runescape.wiki/api/v1/osrs/
  const raw={},vday={},add=async(k,step)=>{const pts=(await get('timeseries?timestep='+step+'&id='+pairs[k])).data.map(d=>({t:d.timestamp*1000,h:d.avgHighPrice||null,l:d.avgLowPrice||null,v:(d.highPriceVolume||0)+(d.lowPriceVolume||0)}));(raw[k]=raw[k]||{})[step]=pts;if(step==='24h')return;
   // for trading, a side with no sale keeps its own last price
   const f=(s,o)=>{const x=pts.find(p=>p[s]);return x?x[s]:pts.find(p=>p[o])?.[o]};let h=f('h','l'),l=f('l','h');if(!h)return;const got=pts.map(p=>[p.t,h=p.h||h,l=p.l||l,0]),s=got[0][0],e=got[got.length-1][0],per=data[k][0]?.[3]||0;for(const g of got)g[3]=per;data[k]=[...data[k].filter(p=>p[0]<s||p[0]>e),...got].sort((x,y)=>x[0]-y[0])};
- // trades in the 24 hours before a moment, counted from the hourly record
- const perMs=(k,t,guess)=>{const r=raw[k]?.['1h'];if(!r||!r.length||t<r[0].t+D)return guess;const u=Math.floor(t/H),c=vday[k]=vday[k]&&vday[k].r===r?vday[k]:{r};if(c[u]==null){let v=0;for(const p of r)if(p.t>=u*H-D&&p.t<u*H)v+=p.v;c[u]=v/D}return c[u]};
+ // trades a day: the service's own daily figure, or the last 24 hourly records if it has none
+ const perMs=(k,t,guess)=>{if(day[pairs[k]]>0)return day[pairs[k]]/D;const r=raw[k]?.['1h'];if(!r||!r.length||t<r[0].t+D)return guess;const u=Math.floor(t/H),c=vday[k]=vday[k]&&vday[k].r===r?vday[k]:{r};if(c[u]==null){let v=0;for(const p of r)if(p.t>=u*H-D&&p.t<u*H)v+=p.v;c[u]=v/D}return c[u]};
  return{at(k,t){const a=data[k];if(!a){LIVE=null;const q=quote(ITEM[k],t);LIVE=this;return{...q,perMs:ITEM[k].vol/D}}let lo=0,hi=a.length-1;while(lo<hi){const m=lo+hi+1>>1;if(a[m][0]<=t)lo=m;else hi=m-1}const p=a[lo],low=Math.max(1,Math.floor(Math.min(p[1],p[2]))),high=Math.max(low+1,Math.ceil(Math.max(p[1],p[2])));return{low,high,mid:(low+high)/2,perMs:perMs(k,t,p[3])}},
   id:k=>pairs[k],points:(k,step)=>raw[k]?.[step],async load(k,step){if(!raw[k]?.[step])try{await add(k,step)}catch{}},
   async deep(k){if(Date.now()-(done[k]||0)<3e5)return;done[k]=Date.now();try{if(!full[k]){await add(k,'6h');full[k]=1}await add(k,'1h');await add(k,'5m')}catch{}}}}catch{return null}}
