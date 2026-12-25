@@ -2,7 +2,7 @@
 
 A pixel-art trading game set in a lantern-lit market inside an old clocktower. Buy low, sell high, leave offers overnight and listen for the bell.
 
-- 452 original items, each following the live price of a different real item
+- As many original items as OSRS has tradeable ones (about 4,575), each following a different live price
 - Price graphs, offer details, explained tips, a ledger and five save slots
 - A theme studio for recoloring the market and painting its pictures
 

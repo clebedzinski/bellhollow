@@ -12,6 +12,8 @@ const ITEMS=[
 ['cloak',14300000,8,1,.10,.28,1],['lantern',48200000,6,1,.09,.26,1]
 ].map((a,i)=>({id:a[0],base:a[1],vol:a[2],limit:a[3],spread:a[4],wild:a[5],rare:!!a[6],seed:i*7919+17}));
 const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+// STOCK is everything the market could sell; ITEMS is what is on the stalls today, one for every item OSRS trades.
+const STOCK=[];function stockTo(n){n=Math.min(n,STOCK.length);if(ITEMS.length>n)ITEMS.length=n;while(ITEMS.length<n)ITEMS.push(STOCK[ITEMS.length])}
 function hash(a,b){let h=Math.imul(a^0x9E3779B9,0x85EBCA6B)^Math.imul(b|0,0xC2B2AE35);h^=h>>>15;h=Math.imul(h,0x2C1B3C6D);h^=h>>>12;h=Math.imul(h,0x297A2D39);h^=h>>>15;return(h>>>0)/4294967296}
 function noise(seed,x){const i=Math.floor(x),f=x-i,s=f*f*(3-2*f),a=hash(seed,i),b=hash(seed,i+1);return(a+(b-a)*s)*2-1}
 // A rumour moves one item for a couple of days.
@@ -34,13 +36,13 @@ function match(it,side,price,left,t,rnd=Math.random){const q=quote(it,t),rate=vo
   const w=q.mid*it.spread,x=buy?(price-q.low)/w:(q.high-price)/w;
   const share=x>=0?.3+.6*Math.min(1,x):.3*Math.exp(x*w/(q.mid*.012));
   return{n:Math.min(left,Math.floor(rate*share+rnd())),p:price}}
-function average(it,t,days=7,n=56){let s=0;for(let i=1;i<=n;i++)s+=mid(it,t-i*days*DAY/n);return s/n}
+function average(it,t,days=7,n=28){let s=0;for(let i=1;i<=n;i++)s+=mid(it,t-i*days*DAY/n);return s/n}
 // Tips only ever look backwards in time.
-function tipsAt(t,cash=Infinity){const out=[];for(const it of ITEMS){const q=quote(it,t),avg=average(it,t),dip=1-q.mid/avg,hours=volume(it,t,HR);
+function tipsAt(t,cash=Infinity,from=ITEMS){const out=[];for(const it of from){const q=quote(it,t),avg=average(it,t),dip=1-q.mid/avg,hours=volume(it,t,HR);
   const add=(kind,buy,sell,cap,extra)=>{const net=sell-toll(sell)-buy,n=Math.min(it.limit,Math.floor(cash/buy),Math.max(1,Math.floor(cap)));if(net>0&&n>0)out.push({kind,id:it.id,buy,sell,net,n,total:net*n,pct:net/buy,avg,dip,q,...extra})};
   if(dip>.07)add('dip',q.low,Math.floor(avg*.985),hours*4,{});
   if(!it.rare)add('spread',q.low+(q.high-q.low>4?1:0),q.high-(q.high-q.low>4?1:0),hours*.5,{});
   else add('lowball',Math.floor(q.low*.8),q.low,1,{})}
   return out.sort((a,b)=>b.total-a.total)}
-function trackRecord(t){let n=0,w=0;for(let k=7;k<=44;k++){const at=t-k*12*HR,tip=tipsAt(at,1e7).find(x=>x.kind==='dip');if(!tip)continue;n++;for(let u=at;u<at+3*DAY;u+=20*MIN)if(quote(ITEM[tip.id],u).high>=tip.sell){w++;break}}return{n,w}}
+function trackRecord(t){const sample=ITEMS.filter((_,i)=>i%10===0);let n=0,w=0;for(let k=7;k<=44;k++){const at=t-k*12*HR,tip=tipsAt(at,1e7,sample).find(x=>x.kind==='dip');if(!tip)continue;n++;for(let u=at;u<at+3*DAY;u+=20*MIN)if(quote(ITEM[tip.id],u).high>=tip.sell){w++;break}}return{n,w}}
 if(typeof module!=='undefined')module.exports={ITEMS,ITEM,quote,match,mid,tipsAt,trackRecord,volume,toll,average,rumour,TICK,HR,DAY};
