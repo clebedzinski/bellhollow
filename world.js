@@ -23,7 +23,7 @@ function place(){const r=$('scene'),w=r.clientWidth,h=r.clientHeight,s=Math.max(
 const all=()=>[...folk,...friends,...(me?[me]:[])];
 function step(){f++;cv.drawImage(HALLBG,0,0);const d=new Date(clock());T.clock(tc,d.getHours(),d.getMinutes());T.lamps.forEach((l,i)=>T.lamp(tc,l[0],l[1],!!lit[i]&&f%8<6));const t=Date.now(),list=all().sort((a,b)=>a.y-b.y);
  for(const p of list){let act='',st=0;if(p.act&&p.act.until>t)act=p.act.k;else if(p.role==='dance'&&!still&&f%16<10)act=f%4<2?'up':'';else if(p.role==='work'&&!still)act=f%8<4?'up':'';
-  const dx=p.tx-p.x,dy=p.ty-p.y,m=Math.hypot(dx,dy);if(m>1.2&&!still){const v=p===me?2.4:1.1;p.x+=dx/m*v;p.y+=dy/m*v;if(Math.abs(dx)>1)p.left=dx<0;st=f%4<2?1:-1}else if(p!==me&&p.role!=='work'&&!still&&!p.say){if(p.wait-->0);else{p.wait=30+Math.random()*90;if(p.role==='dance'){p.tx=Math.max(8,Math.min(216,p.x+Math.random()*40-20))}else{p.tx=8+Math.random()*208;p.ty=70+Math.random()*30}}}
+  const dx=p.tx-p.x,dy=p.ty-p.y,m=Math.hypot(dx,dy);if(m>1.2&&!still){const v=p===me?2.4:1.1;p.x+=dx/m*v;p.y+=dy/m*v;if(Math.abs(dx)>1)p.left=dx<0;st=f%4<2?1:-1}else if(p!==me&&p.role!=='work'&&!still&&!p.say){if(p.wait-->0);else{p.wait=30+Math.random()*90;if(p.role==='dance'){p.tx=Math.max(8,Math.min(216,p.x+Math.random()*40-20))}else{p.tx=Math.max(6,Math.min(218,p.x+Math.random()*120-60));p.ty=70+Math.random()*30}}}
   if(p.role==='dance'&&!still&&f%16<10)p.left=f%8<4;const bob=act==='up'&&f%4<2?-1:0;cv.drawImage(sprite(p,st,act),Math.round(p.x)-14,Math.round(p.y)-12+bob)}
  speech(t)}
 // words float over whoever said them; real players and you also get a name tag
