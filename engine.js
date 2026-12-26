@@ -36,7 +36,7 @@ class Mesh{constructor(){this.v=[];this.hang=[];this.st=[I()];this.bone=0;this.i
  slab(pts,d){const n=pts.length,cx=pts.reduce((a,p)=>a+p[0],0)/n,cy=pts.reduce((a,p)=>a+p[1],0)/n;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];for(const s of[1,-1])for(const p of[[cx,cy],a,b])this.p([p[0],p[1],s*d/2],[0,0,s],p[0],p[1]);this.quad([...a,d/2],[...b,d/2],[...b,-d/2],[...a,-d/2],norm([b[1]-a[1],a[0]-b[0],0]).map((v,_,q)=>v*(((a[0]+b[0])/2-cx)*q[0]+((a[1]+b[1])/2-cy)*q[1]<0?-1:1)),[[0,0],[0,0],[0,0],[0,0]])}return this}
  gear(R,teeth,d,o=.16){const p=[];for(let i=0;i<teeth;i++)for(const[k,r]of[[-.32,1-o],[-.2,1],[.2,1],[.32,1-o]]){const a=(i+k)/teeth*TAU;p.push([R*r*Math.cos(a),R*r*Math.sin(a)])}return this.slab(p,d)}}
 const VS=`#version 300 es
-in vec3 p,n,c,d;in vec2 u;in vec4 m;uniform mat4 B[8],VP,SM;out vec3 P,N,C,D;out vec2 U;out vec4 Q;flat out vec3 M;void main(){mat4 b=B[int(m.x)];vec4 w=b*vec4(p,1.);P=w.xyz;N=mat3(b)*n;C=c;D=d;U=u;M=m.yzw;Q=SM*w;gl_Position=VP*w;}`;
+in vec3 p,n,c,d;in vec2 u;in vec4 m;uniform mat4 B[11],VP,SM;out vec3 P,N,C,D;out vec2 U;out vec4 Q;flat out vec3 M;void main(){mat4 b=B[int(m.x)];vec4 w=b*vec4(p,1.);P=w.xyz;N=mat3(b)*n;C=c;D=d;U=u;M=m.yzw;Q=SM*w;gl_Position=VP*w;}`;
 // the light in the room. Built-in shapes and imported models share it, so they sit together in one picture.
 // real() is for surfaces that say how metallic and how rough they are: hemisphere light, the main light, lanterns, and a soft reflection of the room
 const LIGHT=`#version 300 es
@@ -67,16 +67,16 @@ float k=max(dot(n,key),0.)*s,wr=mt==6?.25:.0;k=mix(k,(dot(n,key)*.5+.5)*(.4+.6*s
 for(int i=0;i<LN;i++){vec3 l=L[i].xyz-P;float d2=dot(l,l);l=normalize(l);float a=L[i].w/(1.+d2*.55);col+=base*LC[i]*max(dot(n,l)*.85+.15,0.)*a;if(gl>.3)col+=sc*LC[i]*pow(max(dot(n,normalize(l+V)),0.),sp)*gl*a;}
 if(mt==1)col+=base*(.35+.5*smoothstep(-.2,.9,reflect(-V,n).y));if(mt==2)col+=vec3(.5)*smoothstep(.55,.95,reflect(-V,n).y)*.4;col+=sky*f*(mt==1||mt==2?.9:.5)*lit;
 o=fin(col);}`;
-// ---- imported models: up to four of the eight joints can pull on each point
+// ---- imported models: up to four of the joints can pull on each point
 const RVS=`#version 300 es
-in vec3 p,n;in vec2 u;in vec4 c,j,w;uniform mat4 B[8],VP,SM;out vec3 P,N;out vec4 C,Q;out vec2 U;void main(){mat4 b=B[int(j.x+.5)]*w.x+B[int(j.y+.5)]*w.y+B[int(j.z+.5)]*w.z+B[int(j.w+.5)]*w.w;vec4 q=b*vec4(p,1.);P=q.xyz;vec3 e=b[0].xyz,f=b[1].xyz,g=b[2].xyz;N=(cross(f,g)*n.x+cross(g,e)*n.y+cross(e,f)*n.z)*(dot(cross(e,f),g)<0.?-1.:1.);C=c;U=u;Q=SM*q;gl_Position=VP*q;}`;
+in vec3 p,n;in vec2 u;in vec4 c,j,w;uniform mat4 B[11],VP,SM;out vec3 P,N;out vec4 C,Q;out vec2 U;void main(){mat4 b=B[int(j.x+.5)]*w.x+B[int(j.y+.5)]*w.y+B[int(j.z+.5)]*w.z+B[int(j.w+.5)]*w.w;vec4 q=b*vec4(p,1.);P=q.xyz;vec3 e=b[0].xyz,f=b[1].xyz,g=b[2].xyz;N=(cross(f,g)*n.x+cross(g,e)*n.y+cross(e,f)*n.z)*(dot(cross(e,f),g)<0.?-1.:1.);C=c;U=u;Q=SM*q;gl_Position=VP*q;}`;
 const RFS=LIGHT+`in vec4 C;uniform sampler2D tb,tm,tn,te;uniform vec4 bc,pm,has;uniform vec3 ec,tint;uniform float oc,un;
 void main(){veil();vec4 b=bc*C;if(has.x>.5)b*=texture(tb,U);if(b.a<pm.w)discard;b.rgb*=tint;vec3 e=ec;if(has.w>.5)e*=texture(te,U).rgb;if(un>.5){o=fin(b.rgb*.9+e);return;}
 float me=pm.x,ro=pm.y,ao=1.;if(has.y>.5){vec3 x=texture(tm,U).rgb;me*=x.b;ro*=x.g;if(oc>.5)ao=x.r;}vec3 V=normalize(eye-P),n=normalize(N);if(dot(n,V)<0.)n=-n;if(has.z>.5){vec3 t=texture(tn,U).xyz*2.-1.;n=bump(n,U,vec3(t.x*pm.z,-t.y*pm.z,t.z));}o=fin(real(b.rgb,clamp(me,0.,1.),clamp(ro,.04,1.),ao,n,V,shadow())+e);}`;
 const RDS=`#version 300 es
-in vec3 p;in vec4 j,w;uniform mat4 B[8],VP;void main(){gl_Position=VP*((B[int(j.x+.5)]*w.x+B[int(j.y+.5)]*w.y+B[int(j.z+.5)]*w.z+B[int(j.w+.5)]*w.w)*vec4(p,1.));}`;
+in vec3 p;in vec4 j,w;uniform mat4 B[11],VP;void main(){gl_Position=VP*((B[int(j.x+.5)]*w.x+B[int(j.y+.5)]*w.y+B[int(j.z+.5)]*w.z+B[int(j.w+.5)]*w.w)*vec4(p,1.));}`;
 const DVS=`#version 300 es
-in vec3 p;in vec4 m;uniform mat4 B[8],VP;void main(){gl_Position=VP*B[int(m.x)]*vec4(p,1.);}`,DFS=`#version 300 es
+in vec3 p;in vec4 m;uniform mat4 B[11],VP;void main(){gl_Position=VP*B[int(m.x)]*vec4(p,1.);}`,DFS=`#version 300 es
 precision mediump float;void main(){}`;
 const GVS=`#version 300 es
 in vec4 a;in vec4 b;uniform mat4 VP;uniform float px;out vec4 c;void main(){gl_Position=VP*vec4(a.xyz,1.);gl_PointSize=min(a.w*px/gl_Position.w,500.);c=b;}`,GFS=`#version 300 es
@@ -108,9 +108,9 @@ function stage(cv,opt={}){const gl=cv.getContext('webgl2',{antialias:true,alpha:
   g={va:gl.createVertexArray(),b:gl.createBuffer(),e:gl.createBuffer(),tx:{},t:0};gl.bindVertexArray(g.va);gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.bufferData(gl.ARRAY_BUFFER,M.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.e);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,M.i,gl.STATIC_DRAW);[[3,gl.FLOAT,0,0],[3,gl.FLOAT,0,12],[2,gl.FLOAT,0,24],[4,gl.UNSIGNED_BYTE,1,32],[4,gl.UNSIGNED_BYTE,0,36],[4,gl.UNSIGNED_BYTE,1,40]].forEach(([n,ty,nm,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,ty,!!nm,44,o)});gl.bindVertexArray(null);
   for(const q of M.mats)for(const[k,s]of[['base',1],['mr',0],['nrm',0],['em',1]]){const i=q[k],b=i!=null&&M.img[i],id=i+'/'+s;if(b&&!g.tx[id])g.tx[id]=t(b,s)}kept.set(M,g);return g}
  function away(M){const g=kept.get(M);if(!g)return;gl.deleteBuffer(g.b);gl.deleteBuffer(g.e);gl.deleteVertexArray(g.va);for(const k in g.tx)gl.deleteTexture(g.tx[k]);kept.delete(M)}
- const ID=new Float32Array(128);for(let i=0;i<8;i++)ID.set(I(),i*16);
+ const ID=new Float32Array(176);for(let i=0;i<11;i++)ID.set(I(),i*16);
  return{gl,cv,keep(mesh,old){const o=old||{va:gl.createVertexArray(),b:gl.createBuffer()};gl.bindVertexArray(o.va);gl.bindBuffer(gl.ARRAY_BUFFER,o.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh.v),gl.STATIC_DRAW);[3,3,3,3,2,4].reduce((off,n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,72,off);return off+n*4},0);o.n=mesh.v.length/18;return o},drop(o){if(o){gl.deleteBuffer(o.b);gl.deleteVertexArray(o.va)}},away,get models(){return kept.size},
-  // list: [{o, m}] with m one matrix or eight joints packed in a Float32Array
+  // list: [{o, m}] with m one matrix or eleven joints packed in a Float32Array
   draw(list,s){const now=performance.now()/1000,models=list.filter(q=>q.r),joints=(pr,m)=>{if(m&&m.length>16)gl.uniformMatrix4fv(pr.u('B'),false,m);else{const b=ID.slice();if(m)b.set(m);gl.uniformMatrix4fv(pr.u('B'),false,b)}};if(models.length&&!rp){rp=prog(RVS,RFS,AR);rd=prog(RDS,DFS,AR)}if(hv2!==HI.v)stack();
    const mpass=(pr,vp)=>{gl.uniformMatrix4fv(pr.u('VP'),false,vp);const lit=pr===rp;for(const q of models){if(q.ns&&!lit)continue;const g=up(q.r);g.t=now;joints(pr,q.m);gl.bindVertexArray(g.va);if(!lit){gl.drawElements(gl.TRIANGLES,q.r.i.length,q.r.big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,0);continue}gl.uniform1f(pr.u('gh'),q.gh||0);
      for(const z of q.r.parts){const a=q.r.mats[z.mat],o=q.opt||{},tx=(k,srgb,unit)=>{const i=a[k],t=i!=null&&g.tx[i+'/'+srgb];if(t){gl.activeTexture(gl.TEXTURE4+unit);gl.bindTexture(gl.TEXTURE_2D,t)}return t?1:0},em=(o.glow??1)*(q.dim??1),tn=q.tint?.[a.tint]||[1,1,1],own=a.glows||!(o.glow>0);gl.uniform4f(pr.u('has'),tx('base',1,0),tx('mr',0,1),tx('nrm',0,2),tx('em',1,3));gl.uniform4fv(pr.u('bc'),a.c);gl.uniform3fv(pr.u('tint'),tn);gl.uniform4f(pr.u('pm'),o.metal??a.metal,o.rough??a.rough,a.bump,a.cut);gl.uniform3fv(pr.u('ec'),own?a.e.map(v=>v*em):a.c.slice(0,3).map((v,i)=>v*tn[i]*em));gl.uniform1f(pr.u('oc'),a.ao&&o.metal==null&&o.rough==null?1:0);gl.uniform1f(pr.u('un'),a.flat?1:0);gl.drawElements(gl.TRIANGLES,z.n,q.r.big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,z.o*(q.r.big?4:2))}}};

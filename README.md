@@ -29,6 +29,7 @@ A theme's `air` holds `back` (none, sky, sea, space, clouds), `rock` (sway like 
 ## Real models and pictures in themes
 Themes can bring `.glb` models and PNG, WebP or JPEG pictures. The full format, with every limit, joint and position, is in `THEME-FORMAT.md`, and `samples/model-sample.theme` is a working example.
 - `glb.js` reads and checks models, `real.js` loads them and places them on people, goods and hall pieces, `pack.js` and `zip.js` take themes in and pack them up.
+- `holds.js` poses people with a two-handed sword, spear, bow, staff, shield, pair or whip, with elbows that bend and an easy change from one to the next.
 - `engine.js` draws them with metal, roughness, bumps and glow, under the same light as everything else. Built-in shapes look exactly as they did.
 - Only use art you made or have the right to use. Nothing from other games ships with Bellhollow.
 

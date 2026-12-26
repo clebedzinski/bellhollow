@@ -4,6 +4,7 @@ Version 2 themes (plain JSON with `{p, d}` pixel grids and shape-built `models`)
 Version 3 adds real 3D models (`.glb`) and high-resolution pictures. Everything here is optional. Whatever a theme leaves out, or whatever fails a check, falls back to the built-in look.
 
 A working example is in `samples/model-sample.theme`. The code that made its models is `tools/make-sample-models.py`.
+Every way of holding a weapon is in `samples/holds-sample.theme`, made by `tools/make-sample-holds.py`.
 
 
 ## 1. The file
@@ -63,6 +64,8 @@ Up to 400 models in a theme. All hall models together: 250,000 triangles.
   "space": "slot",
   "fit": false,
   "metal": 1, "rough": 0.3, "glow": 1, "halo": 0,
+  "hold": "two_hand",
+  "grip2": [0, -0.5, 0],
   "rig": { "neck": [0,1.15,0], "shoulder": [0.3,1.06,0], "hip": [0.145,0.62,0], "hand": [0.365,0.63,0.03], "cape": [0,1.12,-0.12] }
 }
 ```
@@ -79,9 +82,43 @@ Up to 400 models in a theme. All hall models together: 250,000 triangles.
 | `metal`, `rough` | Override every material in the model | 0 to 1, as in the file |
 | `glow` | Multiplies emissive light. If the model has none, its base color glows by this much | 0 to 8, 1 |
 | `halo` | A soft light in the air around it (magic orbs, lava) | 0 to 3, 0 |
+| `hold` | Weapons and shields only. How it is held, one of the eight names in "How things are held" below | `one_hand` |
+| `grip2` | With `two_hand`, `polearm` and `bow` only. Where the second hand closes, in slot space, after `pos`, `rot` and `scale` | -4 to 4, worked out from the hold |
 | `rig` | `body` and `bodyf` only. Says where limbs turn, if the automatic guess is wrong | found from the model |
 
 A model that ends up absurdly small or large is fitted automatically, so a character made in centimeters still works.
+
+### How things are held
+
+`hold` goes on an item entry (`<itemId>` or `f:<family>`) whose slot is `held` (weapons) or `off` (shields). It poses both arms, elbows included, standing, walking and in the studio's item preview. "Right" is the +X side and "left" is the -X side, as in section 4.
+
+```json
+"meshes": {
+  "f:sunshade": { "glb": "models/greatsword.glb", "hold": "two_hand", "grip2": [0, -0.6, 0] },
+  "f:festival": { "glb": "models/spear.glb",      "hold": "polearm",  "grip2": [0, 0.9, 0] },
+  "f:bells":    { "glb": "models/bow.glb",        "hold": "bow",      "grip2": [0, 0, -1] },
+  "f:drums":    { "glb": "models/kite.glb",       "hold": "shield" }
+}
+```
+
+| `hold` | Pose | How to model it (slot space, main grip at 0,0,0) | `grip2` when left out |
+|---|---|---|---|
+| `one_hand` | Right hand, arm forward, weapon upright. The same as before `hold` existed | Blade up +Y | not used |
+| `two_hand` | Both hands on the hilt in front of the chest, blade diagonal across the body, up to the right | Blade up +Y, second grip below | `0, -0.5, 0`, moved up if the hilt is shorter |
+| `polearm` | Both hands on the shaft, right hand back by the hip, point up and forward | Shaft along Y, point at +Y, second grip above | `0, 1, 0`, moved down if the shaft is shorter |
+| `bow` | Left hand holds the bow upright, right arm drawn back to `grip2` | Limbs along Y, arrow flies to +Z, string at -Z. For a drawn look, model the string pulled back to `grip2` | `0, 0, -1` |
+| `staff` | Right hand, staff upright beside the body | Along Y. The floor is about 2.6 below the grip | not used |
+| `shield` | On the left forearm, facing out | Face toward +Z, up +Y, middle at 0,0,0 | not used |
+| `dual` | One in each hand | One weapon, blade up +Y. The left one is a mirrored copy | not used |
+| `whip` | Right hand, lowered, lash hanging | Handle at 0,0,0. The lash may go up or down: if it goes up it is turned over so that it hangs. About 2 units reach the floor | not used |
+
+- **The weapon is drawn so that 0,0,0 sits in the middle of the main hand**, and the second hand closes exactly on `grip2`. Arms are bent to reach it with two-bone IK, for any character size. In every hold except `one_hand` the game does the tilting, so keep the model upright.
+- Arms are short: about 1.3 units from shoulder to hand. If `grip2` is close enough, the whole weapon is moved a little so both hands reach. If it is too far, the second hand slides toward the main one until it can close. 0.4 to 1 apart looks best.
+- `two_hand`, `polearm`, `bow` and `dual` need both hands, and `shield` on a weapon needs the left arm. If something is also worn in the shield slot, they are held as `one_hand`.
+- On a shield slot item, only `shield` and `one_hand` do anything. `one_hand` there means hanging from the arm, as before. `shield` on a weapon carries it on the left forearm.
+- When the held item changes, the arms ease into the new hold in a little over a quarter of a second. Waving, eating, working, dancing and jumping still take over the arms they need, and ease back.
+- A name that is not in the table, or `grip2` that is not three numbers, is ignored and the default is used. Items with `"space": "body"` ignore both.
+- The simple pixel hall, used by devices without 3D, does not show holds.
 
 ## 3. Coordinates
 
@@ -97,19 +134,24 @@ A model that ends up absurdly small or large is fitted automatically, so a chara
 |---|---|---|---|
 | 0 | `torso` | Hips, Pelvis, Spine, Chest, Clavicle, Shoulder | root |
 | 1 | `head` | Neck, Head, Jaw | 0, 1.15, 0 |
-| 2 | `arm_left` (**-X side**, shield arm) | UpperArm, ForeArm, Hand, fingers | -0.30, 1.06, 0 |
-| 3 | `arm_right` (**+X side**, weapon arm) | same | 0.30, 1.06, 0 |
+| 2 | `arm_left` (**-X side**, shield arm) | UpperArm | -0.30, 1.06, 0 |
+| 3 | `arm_right` (**+X side**, weapon arm) | UpperArm | 0.30, 1.06, 0 |
 | 4 | `leg_left` (**-X side**) | Thigh, UpLeg, Calf, Shin, Foot, Toe | -0.145, 0.62, 0 |
 | 5 | `leg_right` (**+X side**) | same | 0.145, 0.62, 0 |
 | 6 | `cape` | Cloak | 0, 1.12, -0.12 |
 | 7 | the weapon hand, for held items only | | 0.365, 0.63, 0.03 |
+| 8 | `forearm_left` (**-X side**), optional | ForeArm, LowerArm, Elbow, Hand, fingers | the elbow, about -0.336, 0.855, 0.013 |
+| 9 | `forearm_right` (**+X side**), optional | same | the elbow, about 0.336, 0.855, 0.013 |
+| 10 | the shield, for `off` items only | | on the left arm |
 
 **Left and right are decided by position, not by name.** Anything on the +X side goes to joints 3 and 5, whatever it is called, because tools disagree about whose left it is.
 
 Two ways to make a character (or an item with `"space": "body"`):
 
-1. **Rigged:** a normal skin with up to 4 weights per point. Names from Mixamo, Blender and VRM work. Extra joints follow their parent. Bellhollow bends each limb as one piece, so elbows and knees stay straight.
-2. **In pieces:** separate nodes named `torso`, `head`, `arm_left`, `arm_right`, `leg_left`, `leg_right`, `cape`. No skin needed.
+1. **Rigged:** a normal skin with up to 4 weights per point. Names from Mixamo, Blender and VRM work. Extra joints follow their parent. Elbows bend in the holds that need it. Knees stay straight.
+2. **In pieces:** separate nodes named `torso`, `head`, `arm_left`, `arm_right`, `leg_left`, `leg_right`, `cape`. No skin needed. Forearms can be their own nodes too (`forearm_left`, `forearm_right`).
+
+**Elbows.** With a forearm joint or node, the arm bends there. Without one, the arm is parted halfway between shoulder and hand by itself, so older models work as they are. For a clean bend give the arm a few rings of points around the elbow: a sleeve with points only at its two ends has nothing to bend.
 
 - The resting pose is standing with arms down. Models standing in a T or A pose have their arms brought down automatically.
 - Turning points come from the joints, or from the shapes themselves. Characters can be short, tall or wide. Worn gear is stretched to match.
@@ -161,15 +203,15 @@ Slot space 0,0,0 lands here in body space, and 1 unit becomes the size shown.
 | `body` | 0 | 0, 0.88, 0 | 0.42 |  |
 | `legs` | 4, 5 | 0.14, 0.45, 0 (mirrored to -X) | 0.24 | one leg. Made for the +X leg, mirrored for the other |
 | `feet` | 4, 5 | 0.14, 0.17, 0.04 (mirrored to -X) | 0.22 | one boot, mirrored for the other |
-| `hands` | 2, 3 | 0.36, 0.65, 0.03 (mirrored to -X) | 0.14 | one glove, mirrored for the other |
+| `hands` | 8, 9 | 0.36, 0.65, 0.03 (mirrored to -X) | 0.14 | one glove, mirrored for the other |
 | `back` | 6 | 0, 0.78, -0.26 | 0.45 | cape joint |
 | `neck` | 0 | 0, 1.12, 0.04 | 0.27 |  |
 | `pin` | 0 | 0.15, 1, 0.23 | 0.09 | brooch |
 | `waist` | 0 | 0, 0.65, 0.24 | 0.17 | buckle |
 | `belt` | 0 | 0.2, 0.56, 0.2 | 0.1 | pouch at the hip |
-| `ring` | 3 | 0.38, 0.62, 0.09 | 0.08 |  |
-| `held` | 7 | 0.365, 0.65, 0.09 | 0.32 | the hand, joint 7. Stays upright, with +Y up and +Z the way the character faces. Put the grip at 0,0,0 |
-| `off` | 2 | -0.38, 0.65, 0.12 | 0.28 | shield arm |
+| `ring` | 9 | 0.38, 0.62, 0.09 | 0.08 |  |
+| `held` | 7 | 0.365, 0.65, 0.09 | 0.32 | the hand, joint 7. Stays upright, with +Y up and +Z the way the character faces, unless `hold` says otherwise. Put the grip at 0,0,0 |
+| `off` | 10 | -0.38, 0.65, 0.12 | 0.28 | shield arm. With `"hold": "shield"`, on the forearm |
 
 ### Families you can wear or hold
 
