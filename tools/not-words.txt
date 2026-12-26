@@ -1,2 +1,16 @@
 prices.runescape.wiki/osrs/item/{1}
 Bellhollow
+COLOR_0
+{1} and {2}
+POSITION
+NORMAL
+TEXCOORD_0
+JOINTS_0
+WEIGHTS_0
+VEC2
+VEC3
+VEC4
+SCALAR
+MAT4
+BLEND
+MASK
