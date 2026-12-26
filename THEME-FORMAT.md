@@ -5,7 +5,6 @@ Version 3 adds real 3D models (`.glb`) and high-resolution pictures. Everything 
 
 A working example is in `samples/model-sample.theme`. The code that made its models is `tools/make-sample-models.py`.
 
-Only use art you made or have the right to use.
 
 ## 1. The file
 
