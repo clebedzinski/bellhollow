@@ -1,0 +1,2 @@
+prices.runescape.wiki/osrs/item/{1}
+Bellhollow

@@ -1,18 +1,15 @@
 // Live prices from the OSRS Wiki's public price service. Only facts come in (price, volume, buy limit); names and art are Bellhollow's own.
 // There is one Bellhollow item for every item OSRS trades, and each follows a different real price. Needs the game to be on its own web address.
-const PARTNER={candle:'Feather',oil:'Fire rune',coke:'Coal',pie:'Lobster',cog:'Steel bar',tea:'Shark',rope:'Flax',quill:'Chaos rune',ink:'Death rune',glass:'Cosmic rune',spring:'Blood rune',key:'Magic logs',loupe:'Rune platebody',watch:'Abyssal whip',boots:'Black beret',gloves:'Highwayman mask',breeches:'Flared trousers',parasol:'Black cavalier',moonhat:'Holy sandals',mask:'Wizard boots',cloak:'Robin hood hat',lantern:'Ranger boots'};
+// Which item follows which is fixed in links.js, so every player and every theme agrees.
+const PARTNER={};
 async function connectFeed(){const U='https://prices.runescape.wiki/api/v1/osrs/',H=36e5,D=864e5,get=async p=>{const c=new AbortController,t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(U+p,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
  try{const map=await get('mapping'),now=Date.now(),byId={},byName={};for(const m of map){byId[m.id]=m;byName[m.name]=m.id}
  let last=(await get('latest')).data;let day={};try{day=(await get('volumes')).data||{}}catch{}const snaps=[];for(const h of[168,144,120,96,72,48,24,2]){const t=Math.floor((now-h*H)/H)*H;try{snaps.push([t,(await get('1h?timestamp='+t/1000)).data])}catch{}}
- // one Bellhollow item for every real one, always the same number
- stockTo(map.length);
+ // one Bellhollow item for every real one, always the same number and always in the same slot
+ stalls(map.map(m=>m.id));
  // what each real item costs and roughly how many trade in a day; a few hardly ever trade, so they fall back to their shop value
  const real=[],worth={};for(const m of map){const d=last[m.id]||{},h=d.high||d.low||m.highalch||m.value||1,l=d.low||d.high||h;let v=0;for(const s of snaps){const x=s[1][m.id];if(x)v+=(x.highPriceVolume||0)+(x.lowPriceVolume||0)}worth[m.id]=[h,l];real.push({id:m.id,p:h+l,v:day[m.id]>0?day[m.id]:Math.max(d.high||d.low?4:.5,v/(snaps.length||1)*24)})}
- // pairs once made are kept; the rest are matched cheapest to cheapest, up to dearest to dearest
- let pairs={};try{pairs=JSON.parse(localStorage.getItem('bellhollow-pairs'))||{}}catch{}const used=new Set;
- for(const it of ITEMS){const id=+(pairs[it.id]||byName[PARTNER[it.id]]);if(byId[id]&&!used.has(id)){pairs[it.id]=id;used.add(id)}else delete pairs[it.id]}
- const free=real.filter(r=>!used.has(r.id)).sort((a,b)=>a.p-b.p||a.id-b.id);ITEMS.filter(i=>!pairs[i.id]).sort((a,b)=>a.base-b.base).forEach((it,i)=>{if(free[i])pairs[it.id]=free[i].id});if(ITEMS.some(i=>!pairs[i.id]))return null;
- try{localStorage.setItem('bellhollow-pairs',JSON.stringify(pairs))}catch{}
+ const pairs=LINK;if(ITEMS.length<100)return null;
  const data={},vol=Object.fromEntries(real.map(r=>[r.id,r.v]));for(const it of ITEMS){const id=pairs[it.id],per=vol[id]/D,a=data[it.id]=[];PARTNER[it.id]=byId[id].name;let ph=0,pl=0;for(const[t,s]of snaps){const x=s[id];if(x&&(x.avgHighPrice||x.avgLowPrice)){ph=x.avgHighPrice||ph||x.avgLowPrice;pl=x.avgLowPrice||pl||x.avgHighPrice;a.push([t,ph,pl,per])}}a.push([now,...worth[id],per]);it.sim={limit:it.limit,rare:it.rare};it.real={limit:byId[id].limit||it.limit,rare:per*D<100}}
  const done={},full={};const latest=async()=>{last=(await get('latest')).data;const t=Date.now();for(const it of ITEMS){const d=last[pairs[it.id]],a=data[it.id],e=a[a.length-1];if(d?.high&&d?.low&&(d.high!==e[1]||d.low!==e[2])){if(!full[it.id]&&a.length>12&&t-a[a.length-2][0]<3e5){e[1]=d.high;e[2]=d.low}else a.push([t,d.high,d.low,e[3]])}}};setInterval(()=>document.hidden||latest().catch(()=>{}),6e4);
  // raw holds the service's own points untouched, gaps included, so graphs show exactly what was recorded

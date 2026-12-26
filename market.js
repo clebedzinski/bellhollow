@@ -12,8 +12,8 @@ const ITEMS=[
 ['cloak',14300000,8,1,.10,.28,1],['lantern',48200000,6,1,.09,.26,1]
 ].map((a,i)=>({id:a[0],base:a[1],vol:a[2],limit:a[3],spread:a[4],wild:a[5],rare:!!a[6],seed:i*7919+17}));
 const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
-// STOCK is everything the market could sell; ITEMS is what is on the stalls today, one for every item OSRS trades.
-const STOCK=[];function stockTo(n){n=Math.min(n,STOCK.length);if(ITEMS.length>n)ITEMS.length=n;while(ITEMS.length<n)ITEMS.push(STOCK[ITEMS.length])}
+// STOCK is everything the market could sell; ITEMS is what is on the stalls today, one for every item OSRS trades (see links.js).
+const STOCK=[];
 function hash(a,b){let h=Math.imul(a^0x9E3779B9,0x85EBCA6B)^Math.imul(b|0,0xC2B2AE35);h^=h>>>15;h=Math.imul(h,0x2C1B3C6D);h^=h>>>12;h=Math.imul(h,0x297A2D39);h^=h>>>15;return(h>>>0)/4294967296}
 function noise(seed,x){const i=Math.floor(x),f=x-i,s=f*f*(3-2*f),a=hash(seed,i),b=hash(seed,i+1);return(a+(b-a)*s)*2-1}
 // A rumour moves one item for a couple of days.

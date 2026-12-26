@@ -1,0 +1,5 @@
+Townsfolk
+Beanpoles
+Clockwork
+{1} eaten
+{1} new conversation ready. {2} more batches available today.

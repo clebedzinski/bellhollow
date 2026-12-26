@@ -1,0 +1,17 @@
+// Ties every Bellhollow item to one real OSRS item from the same slot. Run: node tools/make-links.js facts.json
+// facts.json: [[item ID, name, slot or food or drink or -, shop value, buy limit], ...] taken from public OSRS item lists.
+// Links already in links.js are kept, so nothing moves once people have built themes and savings around it.
+const fs=require('fs'),vm=require('vm'),read=f=>fs.readFileSync(f,'utf8'),facts=JSON.parse(read(process.argv[2])),cut=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
+const look=read('look.js'),links=fs.existsSync('links.js')?read('links.js'):'',W=cut(look,'const WEAR=','const slotOf='),code=read('market.js')+';'+['themes/clocktower.js','themes/clocktower-goods.js'].map(read).join(';')+';'+W.replace('const SLOTS','var SLOTS')+';this.out={STOCK,WEAR}';
+const ctx={};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(code,ctx);const{STOCK,WEAR}=ctx.out,fam=id=>id.replace(/(_\d+[a-f]?|\d)$/,''),EAT={pies:'food',pie:'food',bread:'food',cheeses:'food',jams:'food',bonbons:'food',teas:'drink',tea:'drink',cordial:'drink',cocoas:'drink',ciders:'drink',tonics:'drink'},cat=id=>{const w=WEAR[fam(id)];return w?w[3]===2?'2h':w[0]:EAT[fam(id)]||'-'};
+const FIXED={candle:'Feather',oil:'Fire rune',coke:'Coal',pie:'Lobster',cog:'Steel bar',tea:'Prayer potion(4)',rope:'Flax',quill:'Chaos rune',ink:'Death rune',glass:'Cosmic rune',spring:'Blood rune',key:'Magic logs',loupe:'Ranarr seed',watch:'Torstol seed',boots:'Ranger boots',gloves:'Ranger gloves',breeches:'Flared trousers',parasol:'Abyssal whip',moonhat:'Robin hood hat',mask:'Highwayman mask',cloak:'3rd age cloak',lantern:"Osmumten's fang"};
+const real=new Map(facts.map(f=>[f[0],f])),L={},used=new Set,old=links.match(/const LINKED='([^']*)'/);if(old)for(const p of old[1].split(',')){const[a,b]=p.split(' ');const f=real.get(+b);if(!f||f[2]===cat(a)){L[a]=+b;used.add(+b)}else console.log('moved',a,b,f)}
+for(const k in FIXED)if(!L[k]){const f=facts.find(f=>f[1].toLowerCase()===FIXED[k].toLowerCase()&&!used.has(f[0]));if(!f||f[2]!==cat(k))throw Error(k+' '+FIXED[k]+' '+f);L[k]=f[0];used.add(f[0])}
+const rank=id=>{const m=id.match(/^([a-z]+?)(?:_(\d+)([a-f]?)|(\d))$/);if(!m)return-1;const k=+(m[2]??m[4]),z=m[3]?m[3].charCodeAt(0)-96:0;return z*1000+k*10};const need={},have={};for(const f of facts)if(!used.has(f[0]))(need[f[2]]=need[f[2]]||[]).push(f);STOCK.forEach((it,i)=>{if(!L[it.id])(have[cat(it.id)]=have[cat(it.id)]||[]).push([rank(it.id),i,it])});
+for(const c in need){const h=(have[c]||[]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),n=need[c].sort((a,b)=>a[3]-b[3]||a[0]-b[0]);if(h.length<n.length)throw Error('not enough '+c+': '+h.length+' for '+n.length);console.log(c,n.length,'of',h.length);h.slice(0,n.length).map(x=>x[2]).sort((a,b)=>a.base-b.base).forEach((it,i)=>L[it.id]=n[i][0])}
+const order=STOCK.filter(i=>L[i.id]).map(i=>i.id+' '+L[i.id]).join(',');
+fs.writeFileSync('links.js',`// LINKS: which real OSRS item each Bellhollow item follows. The same for every player and every theme, and never remade in the browser.
+// A thing worn on the head follows a real thing worn on the head, food follows food, and so on. Made by tools/make-links.js.
+const LINKED='${order}';
+const LINK=Object.fromEntries(LINKED.split(',').map(p=>{const[a,b]=p.split(' ');return[a,+b]}));
+${read("tools/links-tail.js")}`);console.log(Object.keys(L).length,'links',(fs.statSync('links.js').size/1024).toFixed(0)+'k')
