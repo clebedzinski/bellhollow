@@ -29,9 +29,9 @@ function quote(it,t){if(LIVE)return LIVE.at(it.id,t);const m=mid(it,t),low=Math.
 function volume(it,t,span){if(LIVE)return LIVE.at(it.id,t).perMs*span;return it.vol*span/DAY*(1+.55*noise(it.seed+9,t/(5*HR)))}
 function toll(p){return Math.floor(p*TOLL)}
 // How many units change hands with this offer in one tick, and at what price each.
-function match(it,side,price,left,t,rnd=Math.random){const q=quote(it,t),rate=volume(it,t,TICK),buy=side==='buy';
+function match(it,side,price,left,t,rnd=Math.random,step=TICK){const q=quote(it,t),rate=volume(it,t,step),buy=side==='buy';
   if(left<=0)return{n:0};
-  if(buy?price>=q.high:price<=q.low){const n=it.rare?+(rnd()<.2):Math.floor(rate*3+rnd());return{n:Math.min(left,n),p:buy?q.high:q.low}}
+  if(buy?price>=q.high:price<=q.low){const n=it.rare?Math.floor(.2*step/TICK+rnd()):Math.floor(rate*3+rnd());return{n:Math.min(left,n),p:buy?q.high:q.low}}
   if(it.rare){if(rnd()>=rate)return{n:0};const off=.62*rnd()**4.5,want=buy?q.low*(1-off):q.high*(1+off*.8);return{n:+(buy?price>=want:price<=want),p:price}}
   const w=q.mid*it.spread,x=buy?(price-q.low)/w:(q.high-price)/w;
   const share=x>=0?.3+.6*Math.min(1,x):.3*Math.exp(x*w/(q.mid*.012));

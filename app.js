@@ -1,0 +1,20 @@
+// FEELING LIKE AN APP: installing, the phone's back button, no accidental text selection, and quiet updates.
+(()=>{const $=i=>document.getElementById(i),field=e=>e.target.closest?.('input,textarea,select'),alone=()=>matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true,web=/^https?:$/.test(location.protocol)&&!window.claude&&window.top===window;
+document.documentElement.classList.toggle('app',alone());
+// the browser's own menus and text selection stay out of the way, except where you type
+document.addEventListener('contextmenu',e=>{if(!field(e))e.preventDefault()});for(const k of['selectstart','dragstart'])document.addEventListener(k,e=>{if(!field(e))e.preventDefault()});
+// ---- the back button closes whatever is on top, one layer at a time, and only leaves the game when nothing is open
+const vis=i=>$(i)&&!$(i).hidden,native='CloseWatcher'in window;
+const LAYERS=[[()=>vis('ctx'),()=>$('ctx').hidden=true],[()=>!native&&!!document.querySelector('dialog[open]'),()=>[...document.querySelectorAll('dialog[open]')].pop().close()],[()=>vis('wipe')&&vis('gate'),()=>$('keep').click()],[()=>vis('new')&&vis('gate'),()=>$('cancelnew').click()],[()=>vis('studio')&&!!document.querySelector('#stbody [data-do=done]'),()=>document.querySelector('#stbody [data-do=done]').click()],[()=>vis('studio'),()=>$('stback').click()],[()=>vis('game')&&!document.querySelector('#nav [data-tab=offers][aria-current=page]'),()=>document.querySelector('#nav [data-tab=offers]').click()]];
+let pushed=0,skip=0;const depth=()=>LAYERS.filter(l=>l[0]()).length;
+function level(){if(!web||skip)return;const d=depth();while(pushed<d){history.pushState({layer:++pushed},'')}if(pushed>d){skip=1;const n=pushed-d;pushed=d;history.go(-n)}}
+if(web){try{history.scrollRestoration='manual';if(history.state?.layer)history.replaceState(null,'')}catch{}addEventListener('popstate',()=>{if(skip){skip=0;return level()}pushed=Math.max(0,pushed-1);LAYERS.find(l=>l[0]())?.[1]();setTimeout(level,60)});for(const k of['click','submit','keyup'])addEventListener(k,()=>setTimeout(level,30));document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>setTimeout(level,30)))}
+// ---- installing
+let offer=null;const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,droid=/Android/.test(navigator.userAgent),show=()=>{$('install').hidden=!web||alone()};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;show()});addEventListener('appinstalled',()=>{offer=null;$('install').hidden=true;$('how').close();window.sayToast?.('Installed! Look for Bellhollow with your other apps.')});
+$('install').onclick=async()=>{if(offer){const o=offer;offer=null;o.prompt();await o.userChoice.catch(()=>{});return}$('howl').innerHTML=(ios?['Tap the Share button at the bottom of Safari.','Pick Add to Home Screen.','Tap Add.']:droid?['Tap the three dots at the top right of your browser.','Pick Add to Home screen, or Install app.','Tap Install.']:['Look for a small install icon at the right end of the address bar.','Click it, then click Install.']).map(s=>`<li>${s}</li>`).join('');$('how').showModal()};$('how').onclick=e=>{if(e.target===$('how')||e.target.closest('button'))$('how').close()};show();
+// ---- a copy on the device, and a nudge when a newer version is out
+if(web&&'serviceWorker'in navigator&&isSecureContext){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));navigator.storage?.persist?.().catch?.(()=>{})}
+const VER=+(document.querySelector('script[src*="?v="]')?.src.match(/v=(\d+)/)?.[1]||0);let asked=Date.now();async function newer(){if(!web||document.hidden||Date.now()-asked<6e5)return;asked=Date.now();try{const t=await(await fetch('./?check='+asked,{cache:'no-store'})).text(),v=+(t.match(/\?v=(\d+)"/)?.[1]||0);if(v>VER)$('fresh').hidden=false}catch{}}
+document.addEventListener('visibilitychange',newer);setInterval(newer,3e5);$('fresh').onclick=()=>location.reload();
+window.App={level,depth,alone,newer:()=>{asked=0;return newer()}}})();

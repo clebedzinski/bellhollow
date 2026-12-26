@@ -22,4 +22,4 @@ STOCK.forEach((it,n)=>{const m=it.id.match(FAM);if(!m||!N[m[1]]||n<22)return;con
  let name;for(let tries=0;tries<40;tries++){const noun=pick(nouns.split('|')),keep=must||r()<.5,core=f==='maps'?noun+' of '+make:(keep?make+' ':'')+noun,style=r(),adj=()=>word(r()<.5?D[dept]:ANY);
   if(style<.17&&f!=='almanacs')name=pick(WHO)+' '+(r()<.45?adj()+' ':'')+core;else if(style<.33&&f!=='maps')name=(keep?'':adj()+' ')+core+' '+pick(END);else if(style<.45)name=pick(ADV)+' '+word(ANY)+' '+core;else if(style<.6&&!keep)name=adj()+' '+adj()+' '+core;else name=adj()+' '+core;name=cap(name);if(!taken.has(name)&&name.length<47)break}
  taken.add(name);T0.items[it.id]=[name,r()<.72?pick(SAY):T0.items[it.id][1]]});
-T0.words=Object.keys(count).length}
+T0.words=Object.keys(count).length;T0.nouns=Object.fromEntries(Object.keys(N).map(k=>[k,N[k][0].split('|')]))}

@@ -13,3 +13,15 @@ A trading game set in a lantern-lit market inside an old clocktower. Buy low, se
 Saves stay in the browser you play in.
 
 Bellhollow is an independent fan-made game with its own name, items and art. Live prices come from the [OSRS Wiki](https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices). Not affiliated with or endorsed by Jagex.
+
+## Installing it, and playing offline
+`manifest.webmanifest`, `app/` (icons) and `sw.js` make the page installable. `app.js` handles the install button, the phone's back button, and keeps browser menus and text selection away. The page is always fetched fresh first, so updates arrive by themselves; raise the `?v=` number in `index.html` on every change.
+
+## Offers while you're away
+Offers keep working when the game is closed. On return, the price history for the missed time is fetched and every offer is played through it, up to 60 days back. If prices can't be reached, offers wait and nothing is lost.
+
+## Outside and weather
+A theme's `air` holds `back` (none, sky, sea, space, clouds), `rock` (sway like a ship), the sky and water colours, how `often` weather passes through, and `wx` for each kind. The Pirate Ship theme in `themes/pirate-ship.js` uses all of it, and is a good example to copy.
+
+## Chatter relay (not published yet)
+`relay/` is a small Cloudflare Worker that writes the crowd's conversations with Gemini, at most 100 requests a day for all players together. It holds no key. Until it is published, `RELAY` in `gossip.js` stays empty and the free service is used.

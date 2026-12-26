@@ -1,0 +1,17 @@
+# Bellhollow chatter. No keys live here: Gemini is reached through the existing relay, inside the same Cloudflare account.
+name = "bellhollow-chatter"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[[services]]
+binding = "GEMINI"
+service = "sics-gemini-relay"
+
+[[durable_objects.bindings]]
+name = "BOOK"
+class_name = "Notebook"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Notebook"]
