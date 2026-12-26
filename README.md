@@ -1,10 +1,14 @@
 # Bellhollow Night Market
 
-A pixel-art trading game set in a lantern-lit market inside an old clocktower. Buy low, sell high, leave offers overnight and listen for the bell.
+A trading game set in a lantern-lit market inside an old clocktower. Buy low, sell high, leave offers overnight and listen for the bell.
 
-- As many original items as OSRS has tradeable ones (about 4,575), each following a different live price
+- One original item for every item OSRS trades, each following a fixed real item's live price and sharing its slot (head, legs, weapon and so on)
 - Price graphs, offer details, explained tips, a ledger and five save slots
-- A theme studio for recoloring the market and painting its pictures
+- A 3D hall: orbit, tilt and zoom the camera, click to walk, right-click (or press and hold) anything for a menu of things to do
+- A theme studio that can change every word, item, character, texture, right-click action and piece of the clocktower, saved as `.theme` files
+- A crowd whose chatter is written by a free online AI, with homemade lines when it is unavailable
+
+`tools/make-links.js` ties items to real ones, and `tools/make-words.js` lists every phrase for the studio.
 
 Saves stay in the browser you play in.
 
