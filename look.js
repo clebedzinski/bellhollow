@@ -1,7 +1,9 @@
 // Theme engine: whichever theme is worn supplies every color, picture and name in the game.
 const BASE=THEMES.clocktower,HEX=/^#[0-9a-f]{6}$/i,CH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const HALL={wall:['#3a2140',['#3a2140','#432748','#33203b','#573260']],wood:['#6b4636',['#5b3a2e','#7a4f38','#6b4636','#57372d','#855a41','#4a2e28']],brass:['#d9a441',['#d9a441','#94642a','#b98436']],moon:['#cfe9d2',['#cfe9d2','#e8f5dd']],lanterns:['#e2553d',['#e2553d']],awnings:['#4fae94',['#4fae94']]};
-let LOOKS={active:'clocktower',list:{},saved:0};try{LOOKS=JSON.parse(localStorage.getItem('bellhollow-themes'))||LOOKS}catch{}
+let LOOKS={active:'clocktower',list:{},saved:0};
+// saved themes arrive a moment after the page starts (see shelf.js). Anything made in that moment is kept too
+Shelf.ready.then(L=>{if(L){const early=LOOKS.saved;LOOKS={active:early?LOOKS.active:L.active,saved:Math.max(early,L.saved),list:{...L.list,...LOOKS.list}};dress()}});
 // what a theme can change about people, with what counts as sensible
 const BODYS={size:[1,.6,1.5],legs:[1,.4,1.7],torso:[1,.6,1.6],belly:[1,.6,1.7],shoulders:[1,.7,1.5],arms:[1,.5,2],armlen:[1,.6,1.5],hands:[1,.4,2.4],feet:[1,.5,2.4],head:[1,.5,1.8],headw:[1,.6,1.6],headh:[1,.6,1.6],square:[0,0,1],eyes:[1,.4,2.2],nose:[1,0,3],ears:[1,.4,3],eye:[0,0,5,1],ear:[0,0,2,1],mouth:[0,0,4,1],brows:[1,0,1,1],waist:[1,.6,1.4],hips:[1,.7,1.5],bust:[0,0,1],lashes:[0,0,1,1],lips:[0,0,1,1],skinm:[6,0,6,1],clothm:[0,0,6,1]};
 const PARTN={x:[0,-2,2],y:[0,-2,2],z:[0,-2,2],w:[.6,.02,3],h:[.6,.02,3],d:[.6,.02,3],rx:[0,-180,180],ry:[0,-180,180],rz:[0,-180,180]},ONS=['head','body','back','hands','feet'],HIDE=['head','hair','body','arms','legs'];

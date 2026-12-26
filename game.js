@@ -13,9 +13,9 @@ async function push(){if(!store||busy||!dirty.size)return;busy=true;const k=[...
 setInterval(push,8000);addEventListener('visibilitychange',()=>{if(document.hidden){if(S)keep();push()}});
 (async()=>{try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const doc=k=>db.doc('data/users/'+id+'/'+(k==='themes'?k:'slot'+k));
  let got=0;for(let k=1;k<=5;k++){const s=await doc(k).get();if(s.metadata?.fromCache)return;if(s.exists){const d=JSON.parse(JSON.stringify(s.data()));if(slot!=k&&(!saves[k]||d.saved>saves[k].saved)){saves[k]=d;got++;continue}}if(saves[k]&&(!s.exists||saves[k].saved>s.data().saved))dirty.add(k)}
- const th=await doc('themes').get();if(th.metadata?.fromCache)return;const cloud=th.exists?JSON.parse(JSON.stringify(th.data())):null;if(cloud&&cloud.saved>(LOOKS.saved||0)){LOOKS=cloud;dress();try{localStorage.setItem('bellhollow-themes',JSON.stringify(LOOKS))}catch{}}else if(LOOKS.saved&&(!cloud||LOOKS.saved>cloud.saved))dirty.add('themes');
+ await Shelf.ready;const th=await doc('themes').get();if(th.metadata?.fromCache)return;const cloud=th.exists?JSON.parse(JSON.stringify(th.data())):null;if(cloud&&cloud.saved>(LOOKS.saved||0)){LOOKS=cloud;dress();Shelf.put(()=>LOOKS)}else if(LOOKS.saved&&(!cloud||LOOKS.saved>cloud.saved))dirty.add('themes');
  store=doc;try{localStorage.setItem(KEY,JSON.stringify(saves))}catch{}if(!S)gate()}catch{}})();
-window.saveLooks=()=>{LOOKS.saved=Date.now();dirty.add('themes');try{localStorage.setItem('bellhollow-themes',JSON.stringify(LOOKS));return true}catch{return false}};
+window.saveLooks=()=>{LOOKS.saved=Date.now();dirty.add('themes');return Shelf.put(()=>LOOKS).then(ok=>{if(!ok)Studio.unsaved();return ok})};
 // ---- game clock and offers
 const now=()=>Date.now()+(S?.off||0);
 let ac,mute=false;function bell(){World.ring();if(mute)return;try{ac=ac||new(window.AudioContext||webkitAudioContext);if(ac.state==='running')T.bell(ac)}catch{}}
@@ -181,6 +181,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){run();
 addEventListener('resize',()=>graph());
 // refreshing the page puts you straight back in as the trader you were playing
 function resume(){let k;try{k=sessionStorage.getItem('bh-slot')}catch{}const s=saves[k];if(!S&&s&&!s.gone&&$('new').hidden&&!Studio.on&&(!s.live||FEED))enter(k)}
-dress();gate();resume();$('tostudio').onclick=()=>Studio.open(gate);const said=m=>$('mkt').textContent=m,inClaude=!!window.claude;if(inClaude)said('Prices here are made up. Live prices work on the game\'s own web page.');else{said('Checking for live prices...');connectFeed().then(f=>{FEED=f;said(f?'Live prices are on. New traders will use them.':'Live prices can\'t be reached right now. New traders will get the made-up market.');if(f)said(`Live prices are on for all ${full(ITEMS.length)} items. New traders will use them.`);if(f&&!S&&$('new').hidden&&!Studio.on)gate();resume();Studio.refresh()})}
+dress();gate();resume();Shelf.ready.then(()=>{if(!S&&!Studio.on&&$('new').hidden)gate();Shelf.show()});$('tostudio').onclick=()=>Studio.open(gate);const said=m=>$('mkt').textContent=m,inClaude=!!window.claude;if(inClaude)said('Prices here are made up. Live prices work on the game\'s own web page.');else{said('Checking for live prices...');connectFeed().then(f=>{FEED=f;said(f?'Live prices are on. New traders will use them.':'Live prices can\'t be reached right now. New traders will get the made-up market.');if(f)said(`Live prices are on for all ${full(ITEMS.length)} items. New traders will use them.`);if(f&&!S&&$('new').hidden&&!Studio.on)gate();resume();Studio.refresh()})}
 window.claude?.hot?.snapshot(()=>({slot,tab}));const back=d=>{if(d?.slot&&saves[d.slot]&&!saves[d.slot].gone){enter(d.slot);if(d.tab)goTab(d.tab)}};window.claude?.hot?.ready?claude.hot.ready(back):back(window.claude?.hot?.data);
 }

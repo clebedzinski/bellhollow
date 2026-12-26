@@ -23,5 +23,8 @@ Offers keep working when the game is closed. On return, the price history for th
 ## Outside and weather
 A theme's `air` holds `back` (none, sky, sea, space, clouds), `rock` (sway like a ship), the sky and water colours, how `often` weather passes through, and `wx` for each kind. The Pirate Ship theme in `themes/pirate-ship.js` uses all of it, and is a good example to copy.
 
-## Chatter relay (not published yet)
-`relay/` is a small Cloudflare Worker that writes the crowd's conversations with Gemini, at most 100 requests a day for all players together. It holds no key. Until it is published, `RELAY` in `gossip.js` stays empty and the free service is used.
+## Chatter relay
+`relay/` is a small Cloudflare Worker that writes the crowd's conversations with Gemini, at most 100 requests a day for all players together. It holds no key. It is published from the `bellhollow-chatter` folder of the sics-inventory project, so copy changes there too. When it is used up or unreachable, the free service and then the homemade lines take over.
+
+## Where things are saved
+Themes are kept in the browser's database (IndexedDB, database `bellhollow`, one record per theme) by `shelf.js`. Traders and small settings stay in localStorage.
