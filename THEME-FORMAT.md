@@ -1,10 +1,27 @@
-# Bellhollow .theme format, version 3
+# Bellhollow .theme format, version 4
 
-Version 2 themes (plain JSON with `{p, d}` pixel grids and shape-built `models`) keep working exactly as before.
-Version 3 adds real 3D models (`.glb`) and high-resolution pictures. Everything here is optional. Whatever a theme leaves out, or whatever fails a check, falls back to the built-in look.
+Version 2 themes (plain JSON with `{p, d}` pixel grids and shape-built `models`) and version 3 themes (`.glb` models and high-resolution pictures) keep working.
+Version 4 lets one theme give every item its own model. Everything here is optional. Whatever a theme leaves out, or whatever fails a check, falls back to the built-in look.
 
-A working example is in `samples/model-sample.theme`. The code that made its models is `tools/make-sample-models.py`.
-Every way of holding a weapon is in `samples/holds-sample.theme`, made by `tools/make-sample-holds.py`.
+- `samples/model-sample.theme` is a small version 3 example. Its models are made by `tools/make-sample-models.py`.
+- `samples/holds-sample.theme` uses every version 4 field and every hold once. It is made by `tools/make-sample-holds.py`.
+- `node tools/check-theme.js my.theme` checks a theme before you import it (section 9).
+
+**New in version 4**
+
+| What | Where |
+|---|---|
+| 6,000 models, 400 MB zips, models read only when something needs them | sections 1 and 8 |
+| `tint`, `trim`: many items from one model | section 2, "Colors for one item" |
+| `glbf`, `posf`, `rotf`, `scalef`: a women's version | section 2, "Entry" |
+| `lod`, `lodf`: a rougher model for far away | section 2, "Entry" |
+| `hides`: body parts that are not drawn under worn gear | section 2, "Hiding the body" |
+| Seven new holds, `holdAngle`, relaxed arms, `rest`, `legacyHold` | section 2, "How things are held" |
+| `mount`: ammo on the belt, hip or back. Rings and amulets that show | section 6, "Small things" |
+| Knees that bend, capes that sway | section 4 |
+| A full import report and a checker | sections 8 and 9 |
+
+**What changes for a version 3 theme.** Its models, sizes, colors and pictures are drawn exactly as before, and nothing is hidden by itself. Two things about movement are new for every theme: arms are relaxed while standing and walking, and knees bend. `"legacyHold": true` in the theme brings the old arms back.
 
 
 ## 1. The file
@@ -13,8 +30,8 @@ A `.theme` is one of these. The game tells them apart by itself.
 
 | Kind | What it is | Limit |
 |---|---|---|
-| Zip (best for models) | A normal zip renamed to `.theme`, with `theme.json` at the top and its files beside it. Stored or deflate. No password | 60 MB, 160 MB unpacked, 20,000 files |
-| Plain JSON | The same `theme.json` text. Files go inside as `data:` URLs (base64) | 40 MB |
+| Zip (best for models) | A normal zip renamed to `.theme`, with `theme.json` at the top and its files beside it. Stored or deflate. No password | 400 MB, 1.2 GB unpacked, 50,000 files, `theme.json` itself 40 MB |
+| Plain JSON | The same `theme.json` text. Files go inside as `data:` URLs (base64) | 40 MB. Anything bigger must be a zip |
 
 `theme.json`:
 
@@ -22,7 +39,7 @@ A `.theme` is one of these. The game tells them apart by itself.
 {
   "app": "Bellhollow",
   "type": "theme",
-  "version": 3,
+  "version": 4,
   "theme": {
     "name": "My Theme",
     "meshes": { "<key>": { "glb": "models/sword.glb" } },
@@ -34,6 +51,13 @@ A `.theme` is one of these. The game tells them apart by itself.
 
 A file reference (`glb`, `img`, `nrm`) is a path inside the zip, or a `data:` URL. The same file can be used by many keys and is stored once.
 All version 2 fields are unchanged: `css, hall, pix, names, desc, words, swaps, kinds, models, tex, cast, vibe, places, examples, body, bodyf, room, air, menus`.
+
+Two switches for the whole theme, both optional:
+
+| Field | Meaning |
+|---|---|
+| `"legacyHold": true` | Weapons are held out in front all the time, as in version 3. `rest` then does nothing |
+| `"autoHide": false` | Turns off the automatic part of `hides`. It is on when `version` is 4 or more, and off for older themes |
 
 ## 2. `theme.meshes`: 3D models
 
@@ -50,22 +74,24 @@ All version 2 fields are unchanged: `css, hall, pix, names, desc, words, swaps, 
 | `r:n1` ... `r:n999` | Your own new piece, listed in `room.add` | 40,000 | piece space |
 
 An `<itemId>` beats its `f:<family>`. A single piece beats its set.
-Up to 400 models in a theme. All hall models together: 250,000 triangles.
+Up to 6,000 entries in `meshes`, enough for all 4,701 item IDs plus families and hall pieces. All hall models together: 250,000 triangles. Item models have no total limit: people in view share a budget instead (section 8).
+Two entries that use the same file share one copy, on the device and on the graphics chip.
 
 ### Entry
 
 ```json
 {
   "glb": "models/sword.glb",
-  "pos": [0, 0, 0],
-  "rot": [0, 0, 0],
-  "scale": 1,
-  "base": false,
-  "space": "slot",
-  "fit": false,
+  "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1,
+  "glbf": "models/sword_women.glb",
+  "posf": [0, 0, 0], "rotf": [0, 0, 0], "scalef": 1,
+  "lod": "models/sword_low.glb", "lodf": "models/sword_women_low.glb",
+  "tint": { "blade": "#8fb3c9" }, "trim": "#e0b23c",
+  "base": false, "space": "slot", "fit": false,
   "metal": 1, "rough": 0.3, "glow": 1, "halo": 0,
-  "hold": "two_hand",
-  "grip2": [0, -0.5, 0],
+  "hides": ["hair"],
+  "hold": "two_hand", "grip2": [0, -0.5, 0], "holdAngle": [0, 0, 0], "rest": "back",
+  "mount": "quiver",
   "rig": { "neck": [0,1.15,0], "shoulder": [0.3,1.06,0], "hip": [0.145,0.62,0], "hand": [0.365,0.63,0.03], "cape": [0,1.12,-0.12] }
 }
 ```
@@ -76,48 +102,115 @@ Up to 400 models in a theme. All hall models together: 250,000 triangles.
 | `pos` | Move, after turning and sizing | -4 to 4 (hall pieces -14 to 14), 0 |
 | `rot` | Degrees `[x, y, z]`. Z turns first, then X, then Y | -180 to 180, 0 |
 | `scale` | One number, or `[x, y, z]` | 0.001 to 100, 1 |
+| `glbf` | Items only. The model women use. Can be there with or without the three below | women use `glb` |
+| `posf`, `rotf`, `scalef` | Items only. The same as `pos`, `rot` and `scale`, for women. They also work without `glbf` | women use `pos`, `rot`, `scale` |
+| `lod`, `lodf` | Items and characters. A low-detail model for people far away. It is placed the same way as the full one | the game makes a rougher copy of any model over 500 triangles by itself |
+| `tint`, `trim` | Colors for this entry only, see "Colors for one item" | the model's own colors |
 | `base` | `true` keeps the built-in shape as well | `false`: the model replaces it |
 | `space` | Items only. `"body"` means it was made around a whole body (armor with sleeves, robes, leggings) | `"slot"` |
 | `fit` | `true` sizes and centers it for you, and `scale` then works on top | `false`: your exact units |
 | `metal`, `rough` | Override every material in the model | 0 to 1, as in the file |
 | `glow` | Multiplies emissive light. If the model has none, its base color glows by this much | 0 to 8, 1 |
 | `halo` | A soft light in the air around it (magic orbs, lava) | 0 to 3, 0 |
-| `hold` | Weapons and shields only. How it is held, one of the eight names in "How things are held" below | `one_hand` |
-| `grip2` | With `two_hand`, `polearm` and `bow` only. Where the second hand closes, in slot space, after `pos`, `rot` and `scale` | -4 to 4, worked out from the hold |
+| `hides` | Items only. Body parts that are not drawn while this is worn, see "Hiding the body" | worked out from the slot |
+| `hold` | Weapons and shields only. How it is held, one of the fifteen names below | `one_hand` |
+| `grip2` | With `two_hand`, `polearm`, `bow`, `heavy`, `upright` and `crossbow` only. Where the second hand closes, in slot space, after `pos`, `rot` and `scale` | -4 to 4, worked out from the hold |
+| `holdAngle` | Weapons and shields only. Degrees `[x, y, z]` added on top of the hold's own tilt, turning around the grip | -180 to 180, 0 |
+| `rest` | Weapons only. Where it goes while the arms are relaxed: `side`, `shoulder`, `back`, `belt` | `side`, and `shoulder` for `heavy` |
+| `mount` | Ammo slot only. `belt`, `hip`, `back`, `quiver` | the family's own spot |
 | `rig` | `body` and `bodyf` only. Says where limbs turn, if the automatic guess is wrong | found from the model |
 
 A model that ends up absurdly small or large is fitted automatically, so a character made in centimeters still works.
 
+### Colors for one item
+
+Metal tiers and trimmed versions can share one file. Each entry gives its own colors:
+
+```json
+"rune_top": { "glb": "models/platebody.glb", "space": "body", "tint": { "plate": "#3f7f8c", "strap": "#5a4632" } },
+"gold_top": { "glb": "models/platebody.glb", "space": "body", "tint": "#3a3a40", "trim": "#d9a93a" }
+```
+
+(`rune_top` and `gold_top` stand for two item IDs.)
+
+- `"tint": { "<material name>": "#rrggbb" }` recolors those materials. Capitals don't matter. A name that isn't in the model is listed in the import report.
+- `"tint": "#rrggbb"` recolors every material whose name starts with `main`. If the model has none, it recolors all of them except names starting with `trim`, `skin`, `hair`, `face`, `eye`, `second` or `fixed`.
+- `"trim": "#rrggbb"` recolors the materials whose names start with `trim`.
+- The color takes the place of the material's base color, and a picture on that material is multiplied by it. So paint pictures that will be tinted in white and gray. Metal, roughness, bumps and glow stay as they are.
+- A tint wins over the automatic `main` and `second` colors of section 5.
+
+### Hiding the body
+
+`"hides"` lists the parts of the character, and of the built-in clothes on them, that are not drawn while the item is worn:
+
+`head`, `hair`, `beard`, `face`, `torso`, `upperarms`, `forearms`, `hands`, `hips`, `thighs`, `shins`, `feet`
+
+When `hides` is missing, a version 4 theme uses these. They only apply to items that have a model:
+
+| Item | Hides |
+|---|---|
+| Body slot, `"space": "body"` | `torso`, `upperarms`, `hips` |
+| Legs slot, `"space": "body"` | `hips`, `thighs`, `shins` |
+| Feet | `feet` |
+| Hands | `hands` |
+| Head slot, when its name or its linked OSRS item is a full helm | `head`, `hair`, `beard` |
+| Head slot, when its name or its linked OSRS item is a hood, coif or cowl | `hair` |
+
+- `"hides": []` hides nothing. A list of your own replaces the defaults, it is not added to them.
+- Hiding `head` hides `face` too.
+- The hem of the built-in shirt belongs to `hips`, so leggings worn without body armor have no hem over them.
+- If your body armor stops at the elbow or has bare sleeves, leave `upperarms` out. If it is short, leave `hips` out.
+- On an imported `body` or `bodyf`, the parts come from the joints. `hair` and `beard` are found by material or node name (`hair`, `ponytail`, `braid`, and `beard`, `moustache`, `whisker`), and `face` by `face`, `eye`, `mouth`, `lip`, `teeth`, `brow`, `lash` or `nose`.
+
+![hides, tint, mounts and resting places](docs/worn.png)
+
 ### How things are held
 
-`hold` goes on an item entry (`<itemId>` or `f:<family>`) whose slot is `held` (weapons) or `off` (shields). It poses both arms, elbows included, standing, walking and in the studio's item preview. "Right" is the +X side and "left" is the -X side, as in section 4.
+`hold` goes on an item entry (`<itemId>` or `f:<family>`) whose slot is `held` (weapons) or `off` (shields). It poses both arms, elbows included. "Right" is the +X side and "left" is the -X side, as in section 4.
 
 ```json
 "meshes": {
-  "f:sunshade": { "glb": "models/greatsword.glb", "hold": "two_hand", "grip2": [0, -0.6, 0] },
+  "f:sunshade": { "glb": "models/greatsword.glb", "hold": "two_hand", "grip2": [0, -0.6, 0], "rest": "back" },
   "f:festival": { "glb": "models/spear.glb",      "hold": "polearm",  "grip2": [0, 0.9, 0] },
   "f:bells":    { "glb": "models/bow.glb",        "hold": "bow",      "grip2": [0, 0, -1] },
   "f:drums":    { "glb": "models/kite.glb",       "hold": "shield" }
 }
 ```
 
-| `hold` | Pose | How to model it (slot space, main grip at 0,0,0) | `grip2` when left out |
+![Every hold, relaxed and raised](docs/holds.png)
+
+**Every hold has three states**, and the arms ease from one to the next in a little over a quarter of a second:
+
+- **Relaxed**, standing still. The arms hang with a slight bend. A sword or club points down and a little forward, a dagger sits by the thigh, a staff or polearm stands beside the foot, a shield hangs on the arm.
+- **Walking.** The same, swinging with the steps. Big weapons swing less.
+- **Raised.** The pose in the table below. The studio shows it when "Raised" is on, the checker draws it, and the player gets it for 12 seconds by tapping their worn weapon and choosing "Raise it", or by tapping their character. It is also there for fights, which the game does not have yet.
+
+| `hold` | Raised pose | How to model it (slot space, main grip at 0,0,0) | `grip2` when left out |
 |---|---|---|---|
-| `one_hand` | Right hand, arm forward, weapon upright. The same as before `hold` existed | Blade up +Y | not used |
+| `one_hand` | Right hand, arm forward, weapon upright | Blade up +Y | not used |
 | `two_hand` | Both hands on the hilt in front of the chest, blade diagonal across the body, up to the right | Blade up +Y, second grip below | `0, -0.5, 0`, moved up if the hilt is shorter |
 | `polearm` | Both hands on the shaft, right hand back by the hip, point up and forward | Shaft along Y, point at +Y, second grip above | `0, 1, 0`, moved down if the shaft is shorter |
 | `bow` | Left hand holds the bow upright, right arm drawn back to `grip2` | Limbs along Y, arrow flies to +Z, string at -Z. For a drawn look, model the string pulled back to `grip2` | `0, 0, -1` |
 | `staff` | Right hand, staff upright beside the body | Along Y. The floor is about 2.6 below the grip | not used |
-| `shield` | On the left forearm, facing out | Face toward +Z, up +Y, middle at 0,0,0 | not used |
+| `shield` | On the left forearm, facing out | Face toward +Z, up +Y, middle at 0,0,0. For a tall shield, use `pos` and `rot` to move it off the arm | not used |
 | `dual` | One in each hand | One weapon, blade up +Y. The left one is a mirrored copy | not used |
 | `whip` | Right hand, lowered, lash hanging | Handle at 0,0,0. The lash may go up or down: if it goes up it is turned over so that it hangs. About 2 units reach the floor | not used |
+| `dagger` | Right hand low by the hip, blade down and forward out of the bottom of the fist | Blade up +Y. The game turns it over | not used |
+| `fist` | One on each hand, arms up in a guard, pointing where the forearms point | Claws or knuckles pointing up +Y, the back of the hand toward +Z. The left one is a mirrored copy | not used |
+| `crossbow` | Right arm out, level, aimed forward. With `grip2`, the left hand is under the stock | Aimed at +Z, up +Y, trigger at 0,0,0 | one hand only |
+| `thrown` | Right hand up beside the shoulder, ready to throw | Point up +Y, held at 0,0,0 | not used |
+| `heavy` | Both hands in front, the head up over the right shoulder | Head at +Y, second grip below | as `two_hand` |
+| `upright` | Both hands on a shaft that stands straight up at the side, the head above the character | Shaft along Y, head at +Y, second grip above | as `polearm` |
+| `orb` | `off` slot only. Held up in the open left palm | Middle at 0,0,0, up +Y, front +Z | not used |
 
-- **The weapon is drawn so that 0,0,0 sits in the middle of the main hand**, and the second hand closes exactly on `grip2`. Arms are bent to reach it with two-bone IK, for any character size. In every hold except `one_hand` the game does the tilting, so keep the model upright.
+- **The weapon is drawn so that 0,0,0 sits in the middle of the main hand**, and the second hand closes exactly on `grip2`. Arms are bent to reach it with two-bone IK, for any character size. The game does all the tilting, so keep the model upright and use `holdAngle` if one item needs a small correction.
 - Arms are short: about 1.3 units from shoulder to hand. If `grip2` is close enough, the whole weapon is moved a little so both hands reach. If it is too far, the second hand slides toward the main one until it can close. 0.4 to 1 apart looks best.
-- `two_hand`, `polearm`, `bow` and `dual` need both hands, and `shield` on a weapon needs the left arm. If something is also worn in the shield slot, they are held as `one_hand`.
-- On a shield slot item, only `shield` and `one_hand` do anything. `one_hand` there means hanging from the arm, as before. `shield` on a weapon carries it on the left forearm.
-- When the held item changes, the arms ease into the new hold in a little over a quarter of a second. Waving, eating, working, dancing and jumping still take over the arms they need, and ease back.
-- A name that is not in the table, or `grip2` that is not three numbers, is ignored and the default is used. Items with `"space": "body"` ignore both.
+- While relaxed only one hand holds the weapon, so `grip2` is not used then.
+- `two_hand`, `polearm`, `bow`, `dual`, `fist`, `heavy` and `upright` need both hands, and `shield` on a weapon needs the left arm. If something is also worn in the shield slot, they are held as `one_hand`.
+- On a shield slot item, only `shield`, `orb` and `one_hand` do anything. `one_hand` there means hanging from the arm, as before. `shield` on a weapon carries it on the left forearm. `orb` on a weapon is held as `one_hand`.
+- `rest: "back"` hangs the weapon across the back, outside capes and armor. `rest: "belt"` hangs it at the left hip, and suits short weapons. Either way both hands are empty until the weapon is raised.
+- Waving, eating, working, dancing and jumping still take over the arms they need, and ease back.
+- A name that is not in the table is left out and listed in the report. `grip2` and `holdAngle` must be exactly three numbers. Items with `"space": "body"` ignore `hold`, `grip2`, `holdAngle`, `rest` and `mount`.
 - The simple pixel hall, used by devices without 3D, does not show holds.
 
 ## 3. Coordinates
@@ -136,22 +229,26 @@ A model that ends up absurdly small or large is fitted automatically, so a chara
 | 1 | `head` | Neck, Head, Jaw | 0, 1.15, 0 |
 | 2 | `arm_left` (**-X side**, shield arm) | UpperArm | -0.30, 1.06, 0 |
 | 3 | `arm_right` (**+X side**, weapon arm) | UpperArm | 0.30, 1.06, 0 |
-| 4 | `leg_left` (**-X side**) | Thigh, UpLeg, Calf, Shin, Foot, Toe | -0.145, 0.62, 0 |
+| 4 | `leg_left` (**-X side**) | Thigh, UpLeg, UpperLeg | -0.145, 0.62, 0 |
 | 5 | `leg_right` (**+X side**) | same | 0.145, 0.62, 0 |
 | 6 | `cape` | Cloak | 0, 1.12, -0.12 |
 | 7 | the weapon hand, for held items only | | 0.365, 0.63, 0.03 |
 | 8 | `forearm_left` (**-X side**), optional | ForeArm, LowerArm, Elbow, Hand, fingers | the elbow, about -0.336, 0.855, 0.013 |
 | 9 | `forearm_right` (**+X side**), optional | same | the elbow, about 0.336, 0.855, 0.013 |
 | 10 | the shield, for `off` items only | | on the left arm |
+| 11 | `shin_left` (**-X side**), optional | Calf, Shin, Knee, LowerLeg, Foot, Ankle, Toe | the knee, about -0.145, 0.38, 0 |
+| 12 | `shin_right` (**+X side**), optional | same | the knee, about 0.145, 0.38, 0 |
 
-**Left and right are decided by position, not by name.** Anything on the +X side goes to joints 3 and 5, whatever it is called, because tools disagree about whose left it is.
+**Left and right are decided by position, not by name.** Anything on the +X side goes to joints 3, 5, 9 and 12, whatever it is called, because tools disagree about whose left it is.
 
 Two ways to make a character (or an item with `"space": "body"`):
 
-1. **Rigged:** a normal skin with up to 4 weights per point. Names from Mixamo, Blender and VRM work. Extra joints follow their parent. Elbows bend in the holds that need it. Knees stay straight.
-2. **In pieces:** separate nodes named `torso`, `head`, `arm_left`, `arm_right`, `leg_left`, `leg_right`, `cape`. No skin needed. Forearms can be their own nodes too (`forearm_left`, `forearm_right`).
+1. **Rigged:** a normal skin with up to 4 weights per point. Names from Mixamo, Blender and VRM work. Extra joints follow their parent. Elbows bend in the holds, and knees bend while walking.
+2. **In pieces:** separate nodes named `torso`, `head`, `arm_left`, `arm_right`, `leg_left`, `leg_right`, `cape`. No skin needed. Forearms and lower legs can be their own nodes too (`forearm_left`, `forearm_right`, `shin_left`, `shin_right`).
 
-**Elbows.** With a forearm joint or node, the arm bends there. Without one, the arm is parted halfway between shoulder and hand by itself, so older models work as they are. For a clean bend give the arm a few rings of points around the elbow: a sleeve with points only at its two ends has nothing to bend.
+**Elbows and knees.** With a forearm or lower leg joint or node, the limb bends there. Without one, it is parted halfway by itself, so older models work as they are. Gear with `"space": "body"` bends in the same places as the body under it, so sleeves follow elbows and leggings follow knees. For a clean bend give the limb a few rings of points around the elbow or knee: a sleeve with points only at its two ends has nothing to bend.
+
+**Capes.** Anything in the `back` slot hangs from the cape joint. It swings back while walking, sways to a stop on a soft spring, stays clear of the legs, and sits outside body armor that has a model. It bends as one piece, so it is not a cloth simulation.
 
 - The resting pose is standing with arms down. Models standing in a T or A pose have their arms brought down automatically.
 - Turning points come from the joints, or from the shapes themselves. Characters can be short, tall or wide. Worn gear is stretched to match.
@@ -212,6 +309,26 @@ Slot space 0,0,0 lands here in body space, and 1 unit becomes the size shown.
 | `ring` | 9 | 0.38, 0.62, 0.09 | 0.08 |  |
 | `held` | 7 | 0.365, 0.65, 0.09 | 0.32 | the hand, joint 7. Stays upright, with +Y up and +Z the way the character faces, unless `hold` says otherwise. Put the grip at 0,0,0 |
 | `off` | 10 | -0.38, 0.65, 0.12 | 0.28 | shield arm. With `"hold": "shield"`, on the forearm |
+
+### Small things
+
+- **Rings** are drawn on the right hand, joint 9, around the fist. **Amulets** (`neck` and `pin`) sit on the chest in front of any body armor that has a model.
+- Rings, neck items, brooches, buckles and belt items are never drawn smaller than a few pixels, and are left out only on people far away.
+- When a ring, neck or ammo item is chosen, the studio can move the camera close to it.
+- **`mount`** moves an ammo item somewhere else. All of them follow joint 0, and 1 unit becomes the size shown:
+
+| `mount` | Spot in body space | Size | Facing |
+|---|---|---|---|
+| `belt` | 0.13, 0.63, 0.27 | 0.17 | front |
+| `hip` | 0.23, 0.6, -0.24 | 0.26 | back and to the side. For a pouch or a small quiver |
+| `back` | 0, 0.92, -0.3 | 0.3 | back, upright |
+| `quiver` | 0.08, 0.95, -0.3 | 0.34 | back, tilted toward the right shoulder |
+
+Model a quiver standing along Y with the arrows at the top. Over a cape or thick armor it moves out by itself.
+
+### Icons
+
+An item with a `glb` and no `pix` gets its icon drawn from the model the first time it is needed, and the icon is kept on the device until the theme changes. If `pix` has a picture for that item, the picture is used.
 
 ### Families you can wear or hold
 
@@ -324,8 +441,36 @@ An item's family is its ID without the number at the end: `pies3` and `pies_12` 
 
 New props: add `{"id": "n1", "n": "Statue"}` to `theme.room.add`, place it with `theme.room.n1 = {"x": 2, "y": 0, "z": 1}`, and give it a model with `theme.meshes["r:n1"]`. Up to 24.
 
-## 8. What happens on import
+## 8. What happens on import, and while playing
 
-Good files go in. Each bad one is left out with its reason, and the rest of the theme still imports, for example: *"Imported Lava Keep, with 4,682 item pictures, 12 high-res textures and 8 models. 1 was left out: model body (it has 48,000 triangles, and the limit is 15,000)."*
+**Import.** The file is read piece by piece with a progress count. Every model gets a quick check (is it a `.glb`, how many triangles, how big) and is stored in the browser's own database without being opened. If the device has too little room, the game says so and changes nothing.
 
-Exporting a theme that has files in it gives a zip. A theme without any is saved as version 2 text.
+Good files go in. Whatever can't be used is left out, and the rest of the theme still imports. The studio then shows a list you can scroll or download, grouped by reason, with the key, the file, the triangle count and the limit it broke. It also says how many items have their own model.
+
+| Reason | What it means |
+|---|---|
+| Too many triangles, File too big, Picture too big, Over the limit | A limit in this guide. The entry is left out |
+| Missing file, Damaged file, Model cannot be used, Not a picture, Damaged entry | The file isn't in the theme, or can't be read. The entry is left out |
+| No item with that ID, Unknown name, Unknown texture name | The key doesn't exist. The entry is left out |
+| Unknown field, Unknown hold name, Unknown rest, Unknown mount, Bad grip2, Bad holdAngle, Bad hides, Bad tint, Bad trim, Bad position, Not used | Only that setting is ignored. The rest of the entry is used |
+
+**Playing.** A model is opened only when something needs it: somebody wearing it, a stall, an icon or a preview. That happens in the background, and the built-in shape is shown until it is ready. Models that haven't been seen for a while are let go again when they take up more than 100 MB on a phone, or 300 MB on a computer.
+
+**People in view** share a budget of 240,000 triangles on phones and 900,000 on computers, which goes down by itself on a slow device. The nearest people get full models first, and the player always does. Everyone else, and anyone small on screen, is drawn with the `lod` model or the rough copy, without rings and other tiny things. So 1,000 to 3,000 triangles per item is plenty, even though 8,000 is allowed.
+
+Exporting a theme that has files in it gives a zip, version 3 or 4 depending on what it uses. A theme without any is saved as version 2 text.
+
+## 9. Checking a theme before you import it
+
+With Node 18 or newer, from the folder of this repository:
+
+```
+node tools/check-theme.js my.theme
+node tools/check-theme.js my.theme --all
+node tools/check-theme.js my.theme --render
+```
+
+- It runs the game's own import code, so the list is the same one the studio shows.
+- After the list it says which item IDs have no model of their own, and whether they use their family's model or the built-in shape. `--all` lists every one of them.
+- `--render` also saves pictures, `my-sheet.png` or `my-sheet-1.png` and so on, 120 items each, with every item that has a model worn or held by a character: a man relaxed on the left, a woman with it raised on the right. Rings, amulets and ammo are shown close up. It needs Node 22 or newer and Chrome or Edge. A big theme takes a while.
+- It ends with 0 when everything in the file is used, 1 when something was left out, and 2 when the file can't be opened.

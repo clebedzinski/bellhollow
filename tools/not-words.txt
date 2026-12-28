@@ -14,3 +14,8 @@ SCALAR
 MAT4
 BLEND
 MASK
+(display-mode: standalone)
+in {1}
+in meshes
+in pix
+Theme report.txt

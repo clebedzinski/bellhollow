@@ -27,9 +27,10 @@ A theme's `air` holds `back` (none, sky, sea, space, clouds), `rock` (sway like 
 `relay/` is a small Cloudflare Worker that writes the crowd's conversations with Gemini, at most 100 requests a day for all players together. It holds no key. It is published from the `bellhollow-chatter` folder of the sics-inventory project, so copy changes there too. When it is used up or unreachable, the free service and then the homemade lines take over.
 
 ## Real models and pictures in themes
-Themes can bring `.glb` models and PNG, WebP or JPEG pictures. The full format, with every limit, joint and position, is in `THEME-FORMAT.md`, and `samples/model-sample.theme` is a working example.
-- `glb.js` reads and checks models, `real.js` loads them and places them on people, goods and hall pieces, `pack.js` and `zip.js` take themes in and pack them up.
-- `holds.js` poses people with a two-handed sword, spear, bow, staff, shield, pair or whip, with elbows that bend and an easy change from one to the next.
+Themes can bring `.glb` models and PNG, WebP or JPEG pictures. The full format, with every limit, joint and position, is in `THEME-FORMAT.md`, and `samples/model-sample.theme` is a small working example. `samples/holds-sample.theme` uses every newer feature once.
+- `glb.js` reads and checks models, `real.js` loads them when something needs them (with `worker.js` doing the reading in the background), lets go of the ones that haven't been seen for a while, and places them on people, goods and hall pieces. `pack.js` and `zip.js` take themes in and pack them up.
+- `node tools/check-theme.js my.theme` checks a theme the way the game does, and lists the items that still have no model. `--render` draws them all.
+- `holds.js` poses people with fifteen kinds of weapon and shield, relaxed, walking and raised, with an easy change from one to the next.
 - `engine.js` draws them with metal, roughness, bumps and glow, under the same light as everything else. Built-in shapes look exactly as they did.
 - Only use art you made or have the right to use. Nothing from other games ships with Bellhollow.
 
