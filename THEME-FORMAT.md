@@ -104,7 +104,7 @@ Two entries that use the same file share one copy, on the device and on the grap
 | `scale` | One number, or `[x, y, z]` | 0.001 to 100, 1 |
 | `glbf` | Items only. The model women use. Can be there with or without the three below | women use `glb` |
 | `posf`, `rotf`, `scalef` | Items only. The same as `pos`, `rot` and `scale`, for women. They also work without `glbf` | women use `pos`, `rot`, `scale` |
-| `lod`, `lodf` | Items and characters. A low-detail model for people far away. It is placed the same way as the full one | the game makes a rougher copy of any model over 500 triangles by itself |
+| `lod`, `lodf` | Items and characters. A low-detail model for people far away. It is placed the same way as the full one | the game makes lighter copies by itself, see section 8 |
 | `tint`, `trim` | Colors for this entry only, see "Colors for one item" | the model's own colors |
 | `base` | `true` keeps the built-in shape as well | `false`: the model replaces it |
 | `space` | Items only. `"body"` means it was made around a whole body (armor with sleeves, robes, leggings) | `"slot"` |
@@ -456,7 +456,7 @@ Good files go in. Whatever can't be used is left out, and the rest of the theme 
 
 **Playing.** A model is opened only when something needs it: somebody wearing it, a stall, an icon or a preview. That happens in the background, and the built-in shape is shown until it is ready. Models that haven't been seen for a while are let go again when they take up more than 100 MB on a phone, or 300 MB on a computer.
 
-**People in view** share a budget of 240,000 triangles on phones and 900,000 on computers, which goes down by itself on a slow device. The nearest people get full models first, and the player always does. Everyone else, and anyone small on screen, is drawn with the `lod` model or the rough copy, without rings and other tiny things. So 1,000 to 3,000 triangles per item is plenty, even though 8,000 is allowed.
+**People in view.** Use the full 8,000 triangles per item, and 15,000 for `body` and `bodyf`, wherever a model needs them. The studio, icons and previews always show the full model, and so does the player's own character. For everyone else the game makes two lighter copies of each heavy model by itself, at about 42% and 18% of its triangles, keeping its outline, picture seams and borders between materials. People close to the camera get the full model, people at normal distance the 42% copy, and small or crowded-out ones the 18% copy, or your own `lod` if there is one. The nearest are served first, out of 600,000 triangles on phones and 1,500,000 on computers. That goes down by itself on a slow device. People outside the picture cost nothing but their shadow.
 
 Exporting a theme that has files in it gives a zip, version 3 or 4 depending on what it uses. A theme without any is saved as version 2 text.
 
