@@ -21,6 +21,11 @@ Bellhollow is an independent fan-made game with its own name, items and art. Liv
 ## Flipping tools
 `flips.js` holds the flip finder, the item page's flip plan, margin checks, advice on running offers, buy-limit timers, price alerts, the record by item, alching and decanting. Each method in `WAYS` is a set of filters, an order and a way of picking the buy and sell price. The toll in `market.js` follows the real rule: 2% of each sale, rounded down, at most 5 million an item, and none on a short list of everyday things.
 
+## Journal, chest and pets
+`journal.js` writes the journal by itself: worth milestones in both directions, notable flips, days, firsts, chests and pets. `RANKS` holds the ratings by total worth (everything under 100 million scores 0 out of 10), `FLIPS` and `DAYS` the ones for sales and days. A line has to be crossed by 3% before a fall is written, and the same line is not written twice within 6 hours. The last 500 entries and up to 700 points of total worth are kept in the trader's save.
+`chest.js` holds the merchant's chest and the pets page. Chests cost 1,000 and double every time. `TIERS` is the odds table that players also see; the worst result rises from 25% to 50% of the price, and the pet chance from 1 in 2,000 to 1 in 150.
+`pets.js` has one pet for each of the 83 in OSRS, each with its own name and look. A sale that makes 10,000 or more also has a 1 in 8,000 chance of one.
+
 ## Offers while you're away
 Offers keep working when the game is closed. On return, the price history for the missed time is fetched and every offer is played through it, up to 60 days back. If prices can't be reached, offers wait and nothing is lost.
 

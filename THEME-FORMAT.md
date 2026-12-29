@@ -68,6 +68,7 @@ Two switches for the whole theme, both optional:
 | `body` | Every man, and the player if male | 15,000 | body space |
 | `bodyf` | Every woman, and the player if female | 15,000 | body space |
 | `<itemId>` | One item, worn, held, on the stalls and in its icon | 8,000 | slot space |
+| `pet_0` ... `pet_82` | One pet (section 6) | 8,000 | slot space |
 | `f:<family>` | Every item of a family (section 6) | 8,000 | slot space |
 | `r:<pieceId>` | One hall piece (section 7) | 40,000 | piece space |
 | `r:*<set>` | A whole set of hall pieces, like `r:*crates` | 40,000 each | piece space |
@@ -374,6 +375,52 @@ The slot comes from the linked OSRS item and never changes with a theme.
 These show in icons and on the stalls. `dip` (candle), `lampoil` (lamp oil), `pies` (pie), `teas` (tea), `cordial` (cordial), `bread` (loaf), `cheeses` (cheese), `jams` (jam), `cogs` (cog), `springs` (clock spring), `magnify` (magnifier), `watches` (pocket watch), `mantels` (mantel clock), `fox` (fox), `buttons` (buttons), `wools` (wool), `panes` (window glass), `pots` (teapot), `spoonset` (spoon set), `stools` (stool), `tassels` (tassel rope), `inks` (ink), `quills` (quill), `maps` (map), `tickets` (ferry ticket), `almanacs` (almanac), `keys` (key), `boxes` (music box), `cocoas` (cocoa), `ciders` (cider), `tonics` (tonic), `rugs` (rug), `plates` (plate), `soaps` (soap), `tops` (spinning top), `dices` (dice), `strongboxes` (strongbox), `combs` (comb), `postcards` (postcard), `barometers` (barometer), `bonbons` (bonbons), `coke` (coke).
 
 An item's family is its ID without the number at the end: `pies3` and `pies_12` are both `pies`. All 4,701 item IDs, with the OSRS item each one follows, are in `links.js`.
+
+### Pets
+
+There are 83 pets, one for every pet in OSRS. They are found, never bought or sold, and one can walk beside its owner in the hall. Their keys are `pet_0` to `pet_82`, and they take everything an item ID takes: `meshes`, `pix`, `tex` (as `x:pet_10`), `models`, `names` and `desc`. `f:pet` covers all of them at once.
+
+- Slot space, up to 8,000 triangles, facing +Z. In the hall a pet stands on the floor by the lowest point of its model, about as high as its owner's waist when it is 2 units tall.
+- Pets have no joints. The game makes them trot, hop, turn and breathe.
+- No `slot`, `hold` or `rest`: nobody wears them.
+- Without a `pix` picture, the icon is drawn from the model.
+
+```json
+"meshes": { "pet_10": { "glb": "models/pup.glb" } },
+"names": { "pet_10": "Cannon Pup" },
+"desc": { "pet_10": "Sleeps in the powder room. Everyone is very careful." }
+```
+
+| Key | OSRS pet | Key | OSRS pet | Key | OSRS pet |
+|---|---|---|---|---|---|
+| `pet_0` | Abyssal orphan | `pet_28` | Pet dagannoth rex | `pet_56` | Beaver |
+| `pet_1` | Aggy | `pet_29` | Pet dagannoth supreme | `pet_57` | Giant squirrel |
+| `pet_2` | Baby mole | `pet_30` | Pet dark core | `pet_58` | Heron |
+| `pet_3` | Baron | `pet_31` | Pet general graardor | `pet_59` | Rift guardian |
+| `pet_4` | Beef | `pet_32` | Pet k'ril tsutsaroth | `pet_60` | Rock golem |
+| `pet_5` | Bran | `pet_33` | Pet kraken | `pet_61` | Rocky |
+| `pet_6` | Butch | `pet_34` | Pet kree'arra | `pet_62` | Soup |
+| `pet_7` | Callisto cub | `pet_35` | Pet smoke devil | `pet_63` | Tangleroot |
+| `pet_8` | Dom | `pet_36` | Pet snakeling | `pet_64` | Abyssal protector |
+| `pet_9` | Gull | `pet_37` | Pet zilyana | `pet_65` | Bloodhound |
+| `pet_10` | Hellpuppy | `pet_38` | Phoenix | `pet_66` | Chompy chick |
+| `pet_11` | Huberte | `pet_39` | Prince black dragon | `pet_67` | Herbi |
+| `pet_12` | Ikkle hydra | `pet_40` | Scorpia's offspring | `pet_68` | Lil' creator |
+| `pet_13` | Jal-nib-rek | `pet_41` | Scurry | `pet_69` | Mr mcgroot |
+| `pet_14` | Kalphite princess | `pet_42` | Skotos | `pet_70` | Pet penance queen |
+| `pet_15` | Lil' zik | `pet_43` | Smol heredit | `pet_71` | Quetzin |
+| `pet_16` | Lil'viathan | `pet_44` | Smolcano | `pet_72` | Broav |
+| `pet_17` | Little nightmare | `pet_45` | Sraracha | `pet_73` | Pet cat |
+| `pet_18` | Maggot marquess | `pet_46` | Tiny tempor | `pet_74` | Pet fish |
+| `pet_19` | Moxi | `pet_47` | Tumeken's guardian | `pet_75` | Hellcat |
+| `pet_20` | Muphin | `pet_48` | Tzrek-jad | `pet_76` | Pet rock |
+| `pet_21` | Nexling | `pet_49` | Venenatis spiderling | `pet_77` | Toy cat |
+| `pet_22` | Nid | `pet_50` | Vet'ion jr. | `pet_78` | Humphrey dumphrey |
+| `pet_23` | Noon | `pet_51` | Vorki | `pet_79` | Spooky chair |
+| `pet_24` | Olmlet | `pet_52` | Wisp | `pet_80` | Mayor of catherby |
+| `pet_25` | Orion | `pet_53` | Yami | `pet_81` | Archibald |
+| `pet_26` | Pet chaos elemental | `pet_54` | Youngllef | `pet_82` | Pet dog |
+| `pet_27` | Pet dagannoth prime | `pet_55` | Baby chinchompa |  |  |
 
 ## 7. Hall pieces
 
