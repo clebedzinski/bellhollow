@@ -4,6 +4,7 @@ A trading game set in a lantern-lit market inside an old clocktower. Buy low, se
 
 - One original item for every item OSRS trades, each following a fixed real item's live price and sharing its slot (head, legs, weapon and so on)
 - Price graphs, offer details, explained tips, a ledger and five save slots
+- A flip finder: a sortable table with filters and ten ready-made methods, margin checks, offers split across lanterns, price alerts, alching and decanting
 - A 3D hall: orbit, tilt and zoom the camera, click to walk, right-click (or press and hold) anything for a menu of things to do
 - A theme studio that can change every word, item, character, texture, right-click action and piece of the clocktower, saved as `.theme` files
 - A crowd whose chatter is written by a free online AI, with homemade lines when it is unavailable
@@ -16,6 +17,9 @@ Bellhollow is an independent fan-made game with its own name, items and art. Liv
 
 ## Installing it, and playing offline
 `manifest.webmanifest`, `app/` (icons) and `sw.js` make the page installable. `app.js` handles the install button, the phone's back button, and keeps browser menus and text selection away. The page is always fetched fresh first, so updates arrive by themselves; raise the `?v=` number in `index.html` on every change.
+
+## Flipping tools
+`flips.js` holds the flip finder, the item page's flip plan, margin checks, advice on running offers, buy-limit timers, price alerts, the record by item, alching and decanting. Each method in `WAYS` is a set of filters, an order and a way of picking the buy and sell price. The toll in `market.js` follows the real rule: 2% of each sale, rounded down, at most 5 million an item, and none on a short list of everyday things.
 
 ## Offers while you're away
 Offers keep working when the game is closed. On return, the price history for the missed time is fetched and every offer is played through it, up to 60 days back. If prices can't be reached, offers wait and nothing is lost.
