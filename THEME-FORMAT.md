@@ -383,6 +383,7 @@ There are 83 pets, one for every pet in OSRS. They are found, never bought or so
 - Slot space, up to 8,000 triangles, facing +Z. In the hall a pet stands on the floor by the lowest point of its model, about as high as its owner's waist when it is 2 units tall.
 - Pets have no joints. The game makes them trot, hop, turn and breathe.
 - No `slot`, `hold` or `rest`: nobody wears them.
+- Rarity, size and movement go in the theme's own `pets` field, shown below.
 - Without a `pix` picture, the icon is drawn from the model.
 
 ```json
@@ -390,6 +391,31 @@ There are 83 pets, one for every pet in OSRS. They are found, never bought or so
 "names": { "pet_10": "Cannon Pup" },
 "desc": { "pet_10": "Sleeps in the powder room. Everyone is very careful." }
 ```
+
+`pets` holds what is not a picture or a model. Every part is optional, and anything left out keeps the game's own value.
+
+```json
+"pets": {
+  "tiers": [
+    { "n": "Ultra rare", "odds": 5000, "c": "#8fd3ff" },
+    { "n": "Super ultra rare", "odds": 8000, "c": "#8ff0b0" },
+    { "n": "Mythic", "odds": 12000, "c": "#c9a0ff" },
+    { "n": "Once in a lifetime", "odds": 25000, "c": "#ffc04d" },
+    { "n": "Practically a rumor", "odds": 60000, "c": "#ff8f8f" }
+  ],
+  "sale": 8000,
+  "of": { "pet_10": { "tier": 5, "size": 1.4, "move": "hop" } }
+}
+```
+
+| Field | Meaning | Allowed |
+|---|---|---|
+| `tiers` | The five rarities, in order. `n` is the name, `odds` the 1 in N for any pet of that rarity from a first chest, `c` the color | `n` up to 24 characters, `odds` 1 to 10,000,000, `c` as #rrggbb |
+| `sale` | 1 in N for any pet after a sale that makes 10,000 or more | 1 to 10,000,000 |
+| `of` | Settings for one pet | keys `pet_0` to `pet_82` |
+| `of.*.tier` | Which rarity it has | 1 to 5 |
+| `of.*.size` | How big it is in the hall | 0.3 to 3 |
+| `of.*.move` | How it follows you | `trot`, `hop`, `slide`, `float`, `roll` |
 
 | Key | OSRS pet | Key | OSRS pet | Key | OSRS pet |
 |---|---|---|---|---|---|
@@ -485,6 +511,10 @@ There are 83 pets, one for every pet in OSRS. They are found, never bought or so
 | `r:barrel4` | Barrel 4 | -9.4, 0, -3.6 | 0.6 | `r:*barrels` |
 | `r:basket` | Basket on the crates | -6.95, 2.2, 3.2 | 0.4 |  |
 | `r:taper` | Candle on the barrel | 6.9, 1.2, 3.6 | 0.4 |  |
+| `r:chest` | Merchant's chest | -2.9, 0, 2.75 | 0.9 |  |
+| `r:chestopen` | Merchant's chest, open | -2.9, 0, 2.75 | 0.9 |  |
+
+The merchant's chest is two pieces that take turns: `chest` is there until somebody opens it, then `chestopen` is. `chestopen` borrows everything from `chest` (place, size, colors, pictures and model) unless the theme gives it its own, so a good pair is two models of the same size with the lid shut and open. The merchant and the player stand on either side of it.
 
 New props: add `{"id": "n1", "n": "Statue"}` to `theme.room.add`, place it with `theme.room.n1 = {"x": 2, "y": 0, "z": 1}`, and give it a model with `theme.meshes["r:n1"]`. Up to 24.
 
