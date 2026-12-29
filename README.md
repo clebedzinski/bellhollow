@@ -6,6 +6,7 @@ A trading game set in a lantern-lit market inside an old clocktower. Buy low, se
 - Price graphs, offer details, explained tips, a ledger and five save slots
 - A flip finder: a sortable table with filters and ten ready-made methods, margin checks, offers split across lanterns, price alerts, alching and decanting
 - A 3D hall: orbit, tilt and zoom the camera, click to walk, right-click (or press and hold) anything for a menu of things to do
+- A 3D look and a flat pixel look, chosen by the player. Devices without WebGL2 always get the flat one
 - A theme studio that can change every word, item, character, texture, right-click action and piece of the clocktower, saved as `.theme` files
 - A crowd whose chatter is written by a free online AI, with homemade lines when it is unavailable
 
