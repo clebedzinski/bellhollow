@@ -58,7 +58,7 @@ function wear(id){const s=slotOf(id)?.[0],b=S.bag[id];if(!s||!b?.n)return;const 
 function eat(id){if((S.bag[id]?.n||0)<=eaten(id))return;S.eaten[id]=eaten(id)+1;keep();World.emote('eat',drinks(id)?'*slurp*':'*munch munch*');draw()}
 function worth(){const t=now();let w=S.cash+Flips.inFire(t);for(const s in S.worn)w+=quote(ITEM[S.worn[s].id],t).low;for(const id in S.bag)w+=S.bag[id].n*quote(ITEM[id],t).low;for(const o of S.offers)if(o){w+=o.coins+o.goods*quote(ITEM[o.id],t).low;const l=o.qty-o.done;w+=l*(o.side==='buy'?o.price:quote(ITEM[o.id],t).low)}return w}
 // ---- drawing the tabs
-function purse(){const w=worth(),r=Journal.rank(w);$('worth').textContent='Total worth '+sh(w)+' brass';$('rate').textContent=`${r[2]}, ${r[1]}/10`}
+function purse(){const w=worth(),r=Journal.mine(w);$('worth').textContent='Total worth '+sh(w)+' brass';$('rate').textContent=`${r[2]}, ${r[1]}/10`}
 const TABS=[['offers','Offers','lit'],['market','Market','stall'],['bag','Satchel','bag'],['tips','Whispers','ear'],['ledger','Ledger','book'],['you','You','you']];
 $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}">${im(t[2],34)}${t[1]}</button>`).join('');
 const ago=t=>{const m=Math.max(0,(now()-t)/MIN);return m<1?'just now':m<60?Math.floor(m)+' min ago':m<1440?Math.floor(m/60)+' hr ago':Math.floor(m/1440)+' d ago'};

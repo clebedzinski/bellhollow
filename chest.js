@@ -20,7 +20,7 @@ const RATE=[
 const C=()=>G.S.chest=G.S.chest||{n:0,paid:0,got:0,best:0,g:[]};
 let last=null,busy=false,sure=0;
 // fills a chest with v worth of things: real goods at what they sell for right now, and the change in brass
-function fill(v,tier){const t=now(),out=[],pool=ITEMS.filter(i=>volume(i,t,DAY)>=30&&!(LIVE?.age&&LIVE.age(i.id)>DAY)).map(i=>[i,quote(i,t).low]);let left=v;const parts=tier>=4?1+(Math.random()<.4):1+Math.floor(Math.random()*3);
+function fill(v,tier){const t=now(),out=[],pool=ITEMS.filter(i=>volume(i,t,DAY)>=30&&!(LIVE?.age&&LIVE.age(i.id)>DAY)).map(i=>[i,quote(i,t).low]).filter(([i,p])=>{const r=p/mid(i,t-DAY);return r>.6&&r<1.5});let left=v;const parts=tier>=4?1+(Math.random()<.4):1+Math.floor(Math.random()*3);
  for(let k=0;k<parts;k++){const share=k===parts-1?left*(tier>=4?.98:.75+Math.random()*.25):left*(.35+Math.random()*.4),l=pool.filter(([i,p])=>p<=share&&p*i.limit*1.5>=share*.6&&(tier<4||p>=share*.2)&&!out.some(o=>o.id===i.id));if(!l.length)continue;const[i,p]=any(l),n=Math.max(1,Math.min(Math.floor(i.limit*1.5),Math.floor(share/p)));out.push({id:i.id,n,v:n*p});left-=n*p}
  return{goods:out,brass:Math.max(0,Math.round(left))}}
 function open(){const S=G.S,c=C(),p=cost(c.n);if(busy)return;if(S.cash<p)return toast(`This one costs ${sh(p)}. You have ${sh(S.cash)}.`);if(p>=S.cash*.25&&p>=1e5&&sure!==c.n+1){sure=c.n+1;$('chgo').textContent=`Tap again to spend ${Math.round(p/S.cash*100)}% of your brass`;return}
