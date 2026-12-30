@@ -448,6 +448,48 @@ There are 83 pets, one for every pet in OSRS. They are found, never bought or so
 | `pet_26` | Pet chaos elemental | `pet_54` | Youngllef | `pet_82` | Pet dog |
 | `pet_27` | Pet dagannoth prime | `pet_55` | Baby chinchompa |  |  |
 
+### Mithril seeds and flowers
+
+Mithril seeds and the nine flowers they grow into are ordinary items with ordinary keys, so they take everything an item ID takes: `meshes`, `pix`, `tex` (as `x:bells2`), `models`, `names` and `desc`. `f:bloom` covers all nine flowers at once, and `f:seedcase` the seeds. Players plant the seeds in the hall, and the dicers plant the same flowers. They can become anything (parrots, cannonballs, cards), as long as the nine are easy to tell apart when small.
+
+- Slot space, facing +Z, standing on the floor by the lowest point of the model. Up to 8,000 triangles, but twenty or more can be out at once, so 1,000 or less is better.
+- A flower can also be held in the hand, like any other thing in the weapon slot.
+- How often each one comes up, and whether it is hot or cold, is the same in every theme.
+
+| Key | Follows the OSRS | Hot or cold | Comes up |
+|---|---|---|---|
+| `tickets_5c` | Mithril seeds | | |
+| `bells2` | Red flowers | Hot | 150 in 1,001 |
+| `canes_0b` | Orange flowers | Hot | 150 in 1,001 |
+| `ladles_6e` | Yellow flowers | Hot | 150 in 1,001 |
+| `bells_1b` | Blue flowers | Cold | 150 in 1,001 |
+| `festival_0d` | Purple flowers | Cold | 148 in 1,001 |
+| `bells_0d` | Assorted flowers | Cold | 100 in 1,001 |
+| `bells_1c` | Mixed flowers | Neither | 150 in 1,001 |
+| `festival_1c` | Black flowers | Neither | 2 in 1,001 |
+| `canes_1` | White flowers | Neither | 1 in 1,001 |
+
+### Townsfolk and dicers
+
+`cast` holds the people in the hall, 21 entries in a fixed order. Entry 16 is the chest's merchant. Entries 17 to 21 are the dicers from left to right: Legit Larry, Mission2Mars, RulerOfSharps, Granny Petals, Hot Hands Hank. Leave an entry as `{}` to keep that person as they are.
+
+```json
+"cast": [ {}, {}, { "n": "Jig Josie", "p": "the best dancer on the ship", "b": "f",
+  "look": { "skin": "#e0ad86", "hair": "#c98a4e", "hs": 7, "shirt": "#e2553d", "legs": "#4a4356" },
+  "gear": { "head": "crowns_5", "cape": "cloaks_11", "weapon": "" } } ]
+```
+
+| Field | Meaning | Allowed |
+|---|---|---|
+| `n` | Name | up to 20 characters, no `:` |
+| `p` | What they are like. The AI chatter reads this | up to 140 characters |
+| `b` | Body | `"m"`, `"f"` |
+| `look` | Colors as #rrggbb, and `hs` for the hair: 0 short, 1 long, 2 bun, 3 none, 4 beard, 5 ponytail, 6 bob, 7 braids, 8 flowing | any of them can be left out |
+| `gear` | An item ID for each slot: `head cape neck ammo weapon body shield legs hands feet ring`. `""` means nothing there. A slot that is left out stays as it was | only items that fit that slot |
+| `acts` | Up to two menu options | see the studio |
+
+Everything the dicers say can be changed in `words`, with the original line as the key. Which games each dicer offers, and how likely each one is to scam, can't be changed by a theme.
+
 ## 7. Hall pieces
 
 `At` is the piece's own spot, which is 0,0,0 in piece space. `Half size` is roughly how far it reaches. Moving, turning or sizing a piece in `theme.room` also moves its model. Pieces that swing, spin or can be shoved keep doing it.

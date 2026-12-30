@@ -3,3 +3,20 @@ Beanpoles
 Clockwork
 {1} eaten
 {1} new conversation ready. {2} more batches available today.
+fog
+lukewarm
+constantly
+aw
+watermelon
+peach
+blueberry
+cinnamon
+reported
+told you
+{1} logged out with {2} brass.
+You had won.
+Not coming back.
+Probably back in a few days, acting like nothing happened.
+You now have {1} brass.
+You have been scammed here before.
+{1} says: "Solid guy, mate. I'd trust him with anything."

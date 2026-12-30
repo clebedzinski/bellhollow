@@ -7,7 +7,7 @@ const PAIR=/^(two_hand|polearm|bow|heavy|upright|crossbow)$/,BOTH=/^(two_hand|po
 // where the second hand goes when a model does not say, in slot space
 function grip2(h,q){if(q.e.grip2)return q.e.grip2;const lo=q.box[0][1],hi=q.box[1][1];return h==='crossbow'?null:h==='bow'?[0,0,-1]:h==='polearm'||h==='upright'?[0,Math.max(.4,Math.min(1,hi-.2)),0]:lo<-.3?[0,Math.max(-.5,lo+.1),0]:[0,.5,0]}
 // how the built-in goods hang from a relaxed hand: how far they reach above the grip, and what to do with them
-const OWN={parasol:['carry',1.2],kite:['carry',.9],candle:['carry',.4],cane:['plant',.57,-.62],lantern:['hang',.05],bell:['hang',.1],basket:['hang',.05],fiddle:['down',.5],ladle:['down',.8],drum:['hang',.1]};
+const OWN={bloom:['carry',.5],parasol:['carry',1.2],kite:['carry',.9],candle:['carry',.4],cane:['plant',.57,-.62],lantern:['hang',.05],bell:['hang',.1],basket:['hang',.05],fiddle:['down',.5],ladle:['down',.8],drum:['hang',.1]};
 // what somebody wearing this is doing with their hands. old: the theme asks for the arms of before, held out in front
 function of(g,old){const w=g.held,r=w?.r,h=r?.e.hold,oh=g.off?.r?.e.hold,off=oh==='shield'||oh==='orb'?oh:'';let main=h||'one_hand';if(main==='orb'||g.off&&(BOTH.test(main)||main==='shield'))main='one_hand';if(old&&main==='one_hand'&&!off&&!r?.e.holdAngle)return null;
  const g2=PAIR.test(main)?grip2(main,r):null,over=main==='whip'&&r.box[1][1]>-r.box[0][1],own=OWN[w?.f]||['down',.5],lo=r?r.box[0][1]*SIZE:own[2]||-.1,hi=r?r.box[1][1]*SIZE:own[1],a=r?.e.holdAngle;
