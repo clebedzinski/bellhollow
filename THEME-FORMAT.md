@@ -456,7 +456,7 @@ Mithril seeds and the nine flowers they grow into are ordinary items with ordina
 - A flower can also be held in the hand, like any other thing in the weapon slot.
 - How often each one comes up, and whether it is hot or cold, is the same in every theme.
 
-| Key | Follows the OSRS | Hot or cold | Comes up |
+| Key | Follows the OSRS | In hot and cold | Comes up |
 |---|---|---|---|
 | `tickets_5c` | Mithril seeds | | |
 | `bells2` | Red flowers | Hot | 150 in 1,001 |
@@ -465,9 +465,9 @@ Mithril seeds and the nine flowers they grow into are ordinary items with ordina
 | `bells_1b` | Blue flowers | Cold | 150 in 1,001 |
 | `festival_0d` | Purple flowers | Cold | 148 in 1,001 |
 | `bells_0d` | Assorted flowers | Cold | 100 in 1,001 |
-| `bells_1c` | Mixed flowers | Neither | 150 in 1,001 |
-| `festival_1c` | Black flowers | Neither | 2 in 1,001 |
-| `canes_1` | White flowers | Neither | 1 in 1,001 |
+| `bells_1c` | Mixed flowers | The dicer wins | 150 in 1,001 |
+| `festival_1c` | Black flowers | The dicer wins | 2 in 1,001 |
+| `canes_1` | White flowers | The player wins | 1 in 1,001 |
 
 ### Townsfolk and dicers
 
